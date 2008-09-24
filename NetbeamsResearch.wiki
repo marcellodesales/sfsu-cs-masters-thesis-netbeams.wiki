@@ -1,0 +1,22 @@
+#summary The main wiki page for the project (from Teresa's machine)
+#labels Featured
+
+= NetBEAMS Research Documentation =
+
+ * SystemRequirements: requirements for NetBEAMS v2.
+
+== Hardware Subsystem and OE ==
+
+=== Gumstix ===
+
+ * [GumstixOESystem HOWTO: Gumstix OE System and Application Configuration]
+ * RXTXSharedLibrary: Ported to the armv5te architecture.
+
+== Middleware and Services ==
+
+=== OSGi ===
+ * ExternalResources: selection of references and suggested readings.
+
+=== Knopflerfish ===
+
+== Application Layer ==
