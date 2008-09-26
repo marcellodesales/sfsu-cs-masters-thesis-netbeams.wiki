@@ -10,7 +10,7 @@
 === Gumstix ===
 
  * [GumstixOESystem HOWTO: Gumstix OE System and Application Configuration]
- * RXTXSharedLibrary: Ported to the armv5te architecture.
+ * RxtxSharedLibrary: Ported to the armv5te architecture.
 
 == Middleware and Services ==
 
