@@ -1,6 +1,26 @@
 #summary One-sentence summary of this page.
 #labels gumstix
 
+ # Gumstix
+  # Hardware Components
+  # Physical Setup
+ # Build Machine (Gentoo)
+   # Requisite Software 
+   # Building the Basic Image
+   # Building the OE Packages
+ # Gumstix System Software Installation
+   # Flashing the Rootfs and Kernel Images
+   # Installing Classpath and JamVM OE Packages
+    # Running ipkg
+ # Gumstix Application Software Installation
+    # Installing Knopflerfish
+    # Running HelloWorld Bundle
+ # Build Errors that Occurred
+    # Basename: missing operand
+    # Perl: undefined symbol: PL_op_mutex
+    # Javac: invalid flag: -1.5
+    # Ecj Error: "java.lang.OutOfMemoryError: Java heap space"
+
 == Gumstix ==
 
 === Hardware Components ===
