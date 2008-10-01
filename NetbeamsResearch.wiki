@@ -12,6 +12,12 @@
  * [GumstixOESystem HOWTO: Gumstix OE System and Application Configuration]
  * RxtxSharedLibrary: Ported to the armv5te architecture.
 
+=== Third Party Systems ===
+
+ * [http://http://www.bb-elec.com/product_family.asp?FamilyId=120&TrailType=Sub&Trail=1 ESR Series Industrial Ethernet Serial Server] by [http://www.bb-elec.com/ B & B Electronics].
+
+ * [https://www.ysi.com/portal/page/portal/YSI_Environmental/Products/Product_Family/Product?productID=EMS_SON01_6600EDS 6600EDS V2] by [http://www.ysi.com YSI]
+
 == Middleware and Services ==
 
 === OSGi ===
