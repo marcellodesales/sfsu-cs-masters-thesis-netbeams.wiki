@@ -7,7 +7,7 @@
 
 The armv5te shared library that was built can be downloaded here:
 
- * librxtxSerial.so
+ * [http://netbeams.googlecode.com/files/librxtxSerial-2.1-7.so librxtxSerial-2.1-7.so]
 
 == Cross-compiler Toolchain ==
 
