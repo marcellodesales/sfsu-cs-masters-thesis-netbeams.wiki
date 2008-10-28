@@ -162,7 +162,3 @@ At this point, you have set up DSP into your machine using Knopflerfish. Execute
    cd KNOPFLERFLISH_HONE/osgi/
    ./DSP.KNOPFLERFISH.EXEC
 }}}
-
-Here's a screenshot of the version of the complete integrtion of DSP on Eclipse, the final execution script to execute Knopflerfish with support to Log4J for debuging. It shows the source codes list for each bundle in the project, the Ant view with the build.xml list. In the center, the command-line executing the executable script for the integration of DSP on Knopflerfish. At this point, the script was used to open Knopflerfish, located in the bottom-right side of the screenshot.
-
-[http://netbeams.googlecode.com/svn/wiki/dsp-0.1-eclipse-knopflerfish-integration.png]

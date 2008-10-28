@@ -26,3 +26,7 @@ Verify the version documentation for more information about how to start and sto
  * v2/runtime/deployment/DSPStockData-0.1.jar
  * v2/runtime/deployment/DSPStockConsumer-0.1.jar
  * v2/runtime/deployment/DSPStockProducer-0.1.jar
+ 
+Here's a screenshot of the version of the complete integration of DSP on Eclipse, the final execution script to execute Knopflerfish with support to Log4J for debugging. It shows the source codes list for each bundle in the project, the Ant view with the build.xml list. In the center, the command-line executing the executable script for the integration of DSP on Knopflerfish. At this point, the script was used to open Knopflerfish, located in the bottom-right side of the screenshot.
+
+[http://netbeams.googlecode.com/svn/wiki/dsp-0.1-eclipse-knopflerfish-integration.png]
