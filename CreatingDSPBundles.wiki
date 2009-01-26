@@ -39,10 +39,6 @@ The only basic important step in defining the data schema is the root element mu
     targetNamespace="http://dsp.netbeams.org/demo/mouseaction.xsd">
 
     <xs:import schemaLocation="message-content.xsd" namespace="http://www.netbeams.dsp.org/message.xsd" />
-
-    <xs:simpleType name="point">
-        <xs:restriction base="xs:string" />
-    </xs:simpleType>
     
     <xs:simpleType name="buttonName">
         <xs:restriction base="xs:string">
@@ -65,14 +61,10 @@ The only basic important step in defining the data schema is the root element mu
     </xs:simpleType>
 	
     <xs:complexType name="mouseAction">
-        <xs:simpleContent>
-            <xs:extension base="mouseaction:point">
-                <xs:attribute name="x" type="xs:int" />
-                <xs:attribute name="y" type="xs:int" />
-                <xs:attribute name="button" type="mouseaction:buttonName"/>
-                <xs:attribute name="event" type="mouseaction:eventName" />
-            </xs:extension>
-        </xs:simpleContent>
+        <xs:attribute name="x" type="xs:int" />
+        <xs:attribute name="y" type="xs:int" />
+        <xs:attribute name="button" type="mouseaction:buttonName"/>
+        <xs:attribute name="event" type="mouseaction:eventName" />
     </xs:complexType>
 
     <xs:element name="mouseActionsContainer">
@@ -92,7 +84,7 @@ The only basic important step in defining the data schema is the root element mu
 
 Please, refer to the XML SChema tutorials online in order to define XML Schemas, such as http://www.w3schools.com/Schema/default.asp.
 
-Note that you can see an XML Schema as a Java class. It definitely reseambles just like as it is, but differences are such the Java class properties can be defined as an attribute or an element (this is the oldest discussion at the XML Schema definition users). See the following image:
+Note that you can see an XML Schema as a Java class. It definitely resembles just like as it is, but differences are such the Java class properties can be defined as an attribute or an element (this is the oldest discussion at the XML Schema definition users). See the following image:
 
 http://netbeams.googlecode.com/svn-history/r190/trunk/versions/v2/apps/xml/jaxb/mouseactions/mouseactions-xmlschema-diagram.jpg
 
