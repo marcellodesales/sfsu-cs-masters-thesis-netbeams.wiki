@@ -131,6 +131,11 @@ This XML instance was not created by hand. Instead, the creation was done by usi
 
 As a result of the use of this ANT script, Java source code is generated and compiled. The final package is a jar file called "mouseactions.jar". The POJO classes are located inside of this jar, and ready to be used in a Classpath of your Java client.
 
+{{{
+Note that this jar package containing the data for the component must be included
+into the MANIFEST classpath for the deployment time.
+}}}
+
 The POJOS have been created are regular Java classes that you can instantiate by themselves and can use their set/get methods as usual. In this case, take a look at the following example of the usage of the generated classes:
 
 {{{
@@ -472,21 +477,21 @@ An OSGi bundle MANIFEST.MF file includes more variables that are particular to t
 Manifest-Version: 1.0
 Bundle-Activator: org.netbeams.dsp.demo.mouseactions.osgi.MouseActionsActivator
 Bundle-Category: DSP DEMO
-Bundle-ClassPath: ., libs/commons-httpclient-3.1.jar, libs/commons-codec-1.3.jar, libs/commons-logging-1.1.1.jar
+Bundle-ClassPath: ., libs/commons-httpclient-3.1.jar, libs/commons-codec-1.3.jar, libs/commons-logging-1.1.1.jar, libs/mouseactions.jar
 Bundle-Description: DSP Mouse Actions Producer on Desktop - JFrame 
 Bundle-ManifestVersion: 2
 Bundle-Name: Mouse Action
 Bundle-SymbolicName: DSPMouseActionsDemo
 Bundle-Vendor: NetBEAMS.org
 Bundle-Version: 0.1
-Import-Package: org.osgi.framework
+Import-Package: org.netbeams.dsp, org.netbeams.dsp.message, org.netbeams.dsp.util, org.netbeams.dsp.platform.osgi, org.osgi.framework, org.netbeams.dsp.messagesdirectory.controller, org.apache.log4j 
 }}}
 
 Most of the variables defined in this manifest file are defined for the OSGi environment. The most important in this file are:
 
- * Bundle-Activator: defines the complete name of the Activator Java class. It must include the entire Java class name, which includes the specification of the package. Therefore, the Java class org.netbeams.dsp.demo.mouseactions.osgi.MouseActionsActivator is the OSGi activator.
+ * Bundle-Activator: defines the complete name of the Activator Java class. It must include the entire Java class name, which includes the specification of the package. Therefore, the Java class org.netbeams.dsp.demo.mouseactions.osgi.MouseActionsActivator is the OSGi activator;
 
- * Bundle-ClassPath: defines the list of third-party Java APIs that are used by the bundle. In this case, the path specified are related to the Jar file itself, since these jars are included inside. The 3 "commons" jars are included to the DSP component only, not to the OSGi environment.
+ * Bundle-ClassPath: defines the list of third-party Java APIs that are used by the bundle. In this case, the path specified are related to the Jar file itself, since these jars are included inside. The 3 "commons" jars are included to the DSP component only, not to the OSGi environment as needed jar files for the component. Finally, the jar for the data representation is the mouseactions.jar, as it was generated before (explained on section "Generating the Java POJO classes from the XML Schema";
 
  * Import-Package: specifies the Java packages that MUST be imported to the DSP component. These packages MUST be available by the OSGi environment as the form of Export-Package (not included in this MANIFEST.MF. So, the org.osgi.framework is the only package used.
  
