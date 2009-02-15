@@ -5,22 +5,29 @@ _*This page describes how to run a DSP bundle via the text console of Knopflerfi
 
 First, follow the instructions on how to [http://code.google.com/p/netbeams/wiki/CreatingDSPBundles Create a DSP Bundle].
 
-
-= Details =
-
-Once you have written your DSP bundle, you will need to modify two configuration files :
-    * matcher_config.xml
-    * build.xml
-
 The test DSP bundle used in this example is DSPTestRandomNumBen. 
 
 It generates a single random number every five seconds and appends it to a growing list of numbers and sends this list to a destination "consumer" bundle.
 
+
+= DSP Bundle Testing =
+
+Once you have written your DSP bundle, you will need to modify three configuration files :
+
+    * trunk/versions/v2/config/matcher_config.xml
+    * trunk/versions/v2/config/deployment/config.xml
+    * trunk/versions/v2/build.xml
+
+
 ==I. Modifing Matcher_config.xml==
 
-==II. Modifying Build.xml==
+==II. Modifying Config.xml==
 
-The general build.xml (DSP General Builder) file must be modified .
+
+
+==III. Modifying Build.xml==
+
+The build.xml (DSP General Builder) file must be modified .
 
 Add the following line to the list of import statements at the beginning of the file:
 
@@ -41,7 +48,7 @@ to the line:
 }}}
 
 
-==III. Create Environment Variables=== 
+==IV. Create Environment Variables=== 
 
 If you have not already done so, set up the following environment variables:
 
@@ -50,14 +57,14 @@ If you have not already done so, set up the following environment variables:
 
 Next, download the run script and execute your code.
 
-==IV. Download Run Script==
+==V. Download Run Script==
 
 Download the Bash run script, [http://code.google.com/p/netbeams/source/browse/trunk/versions/v2/thirdparty/knopflerfish/2.1.1/scripts/run-netbeams.sh run-netbeams.sh], from the code repository and place it in your $HOME directory.  
 
 If you are running tcsh, make changes to the script accordingly.  `Chmod 755` the script. 
 
 
-==V. Execute Run Script==
+==VI. Execute Run Script==
  
 `Chmod 755` the script and run it.  
 
