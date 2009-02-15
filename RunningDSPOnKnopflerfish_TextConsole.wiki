@@ -1,4 +1,5 @@
-_*This page describes how to run a DSP bundle via the text console of Knopflerfish.*_
+#summary This page describes how to run a DSP bundle via the text console of Knopflerfish.
+_This page describes how to run a DSP bundle via the text console of Knopflerfish._
 
 = Introduction =
 
