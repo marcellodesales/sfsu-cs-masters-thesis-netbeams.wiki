@@ -8,9 +8,13 @@ First, follow the instructions on how to [http://code.google.com/p/netbeams/wiki
 
 = Details =
 
-Once you have written your DSP Bundle, you will need to modify two configuration files :
+Once you have written your DSP bundle, you will need to modify two configuration files :
     * matcher_config.xml
     * build.xml
+
+The test DSP bundle used in this example is DSPTestRandomNumBen. 
+
+It generates a single random number every five seconds and appends it to a growing list of numbers and sends this list to a destination "consumer" bundle.
 
 ==I. Modifing Matcher_config.xml==
 
@@ -55,11 +59,9 @@ If you are running tcsh, make changes to the script accordingly.  `Chmod 755` th
 
 ==V. Execute Run Script==
  
-`Chmod 755` the script and run it.  Below is output from a successful run.  
+`Chmod 755` the script and run it.  
 
-The DSP bundle used in this example is DSPTestRandomNumGen.  
-
-It generates a single random number every five seconds and appends it to a growing list of numbers and sends this list to a destination "consumer" bundle.:
+Below is the expected output from a successful run.  
 
 {{{
 teresa@elemental$ ./run-netbeams.sh
