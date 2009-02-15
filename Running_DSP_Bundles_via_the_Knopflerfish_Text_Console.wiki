@@ -5,7 +5,7 @@ _*This page describes how to run a DSP bundle via the text console of Knopflerfi
 
 First, follow the instructions on how to [http://code.google.com/p/netbeams/wiki/CreatingDSPBundles Create a DSP Bundle].
 
-The test DSP bundle used in this example is DSPTestRandomNumBen. 
+The test DSP bundle used in this example is DSPTestRandomNumGen. 
 
 It generates a single random number every five seconds and appends it to a growing list of numbers and sends this list to a destination "consumer" bundle.
 
@@ -21,9 +21,43 @@ Once you have written your DSP bundle, you will need to modify three configurati
 
 ==I. Modifing Matcher_config.xml==
 
+Using the same example bundle, add a new {{{ <matchRule></matchRule> }}} XML
+block to matcher_config.xml.  
+
+The ruleid can be any string name.  "LOCAL" refers to the localhost address (i.e. 127.0.0.1).
+
+This ruleset describes data being sent from the DSPTestRandomNumGen bundle to the
+DSPWireTransportClient bundle.
+
+{{{
+        <matchRule>
+		<ruleid>randomNum2Transportclientr</ruleid>
+		<matchCriteria>
+			<nodeAddress>LOCAL</nodeAddress>
+			<componentType>org.netbeams.dsp.test.randomnumber</componentType>	
+		</matchCriteria>
+		<matchTarget>
+			<nodeAddress>LOCAL</nodeAddress>
+			<componentType>org.netbeams.dsp.wiretransport.client
+			</componentType>
+		</matchTarget>
+	</matchRule>
+
+}}}
+
+
 ==II. Modifying Config.xml==
 
+Using the same example bundle, add the following XML code block to config.xml:
 
+{{{
+    <component>
+        <name>DSPTestRandomNumGen</name>
+        <bundle>DSPTestRandomNumGen-0.1.jar</bundle>
+        <priority>75</priority>
+        <required />
+    </component>
+}}}
 
 ==III. Modifying Build.xml==
 
