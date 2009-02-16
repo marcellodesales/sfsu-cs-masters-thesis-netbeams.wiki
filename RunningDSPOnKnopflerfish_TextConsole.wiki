@@ -99,12 +99,15 @@ If you are running tcsh, make changes to the script accordingly.  `Chmod 755` th
 
 ==VI. Execute Run Script==
  
-`Chmod 755` the script and run it.  
-
-Below is the expected output from a successful run.  
+`Chmod 755` the script and run it:
 
 {{{
-teresa@elemental$ ./run-netbeams.sh
+teresa@elemental$ bash run-netbeams.sh
+}}}
+
+Below is expected output from a successful run.  
+
+{{{
 Knopflerfish OSGi framework, version 4.0.9
 Copyright 2003-2008 Knopflerfish. All Rights Reserved.
 
