@@ -75,7 +75,7 @@ Don't forget to `emerge virtual/jdk` if Sun's JDK doesn't already exist on your 
 
 === Building the Basic Image ===
 
-Download the Open Embedded (OE) sources via subversion and configure your build environment by following the directions [http://www.gumstix.net/Documentation/view/Getting-started/Setting-up-a-build-environment/109.html here]. 
+Download the Open Embedded (OE) sources via subversion and configure your build environment by following the directions [http://www.gumstix.net/Software/view/Getting-started/Setting-up-a-build-environment/111.html here]. 
 
 Once done, run [http://bitbake.berlios.de/manual/ bitbake].
 
