@@ -1,0 +1,136 @@
+#summary Describes the DSP Data Persistence bundle for saving Messages on a Database
+#labels Phase-Requirements,Phase-Design,Phase-Implementation
+
+= Introduction =
+
+ * See revision r544 for the first draft of the persistence bundle
+
+
+= Details =
+
+ * Configure the DSP Data Persistence using a bootstrap message;
+ * Add a matcher rule to route messages on a given DSP to be persisted;
+
+By using a matcher rule, messages are delivered to the Transient Persistence Layer. Here's an example of the debugging information after a message has been captured to the transient layer.
+
+{{{
+2009-05-10 22:35:07,798; INFO  [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Initializing the local transient persistence 
+layer
+2009-05-10 22:35:07,805; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Sensor location: 192.168.0.100:null,
+null
+2009-05-10 22:35:07,806; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Message ID: 
+6e05464e-9f56-4ff5-834c-18ecdf96b719
+2009-05-10 22:35:07,806; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Message Type: MeasureMessage
+2009-05-10 22:35:07,807; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Message Content Type: SondeDataContainer
+2009-05-10 22:35:07,807; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Stored at 05/10/2009 22:35:07
+}}}
+
+This layer will hold the messages until the database flusher "wakes up" to flush all the TRANSIENT messages into the database/data store. This delay is configured on the bootstrap message as usual (or via a query/update from the DSP Manager). 
+
+{{{
+2009-05-10 22:35:54,437; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Retrieving all transient messages to
+ be flushed...
+2009-05-10 22:35:54,438; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Retrieving all messages on transient state
+2009-05-10 22:35:54,439; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Preparing to transfer messages 1 
+to database...
+2009-05-10 22:35:54,439; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Sensor location: 192.168.0.100:null,
+null
+2009-05-10 22:35:54,440; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Message ID: 
+6e05464e-9f56-4ff5-834c-18ecdf96b719
+2009-05-10 22:35:54,440; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Message Type: MeasureMessage
+2009-05-10 22:35:54,440; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Message Content Type: 
+SondeDataContainer
+2009-05-10 22:35:54,440; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Stored at 05/10/2009 22:35:07
+2009-05-10 22:35:54,446; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Key: 
+192.168.0.100:org.netbeams.dsp.ysi.SondeDataContainer
+2009-05-10 22:35:54,678; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: value: 
+{
+  "sondeData": [
+    {
+      "samplingTimeStamp": {
+        "time": 1242025949623,
+        "timezone": "America/Los_Angeles"
+      },
+      "temp": 84.0,
+      "cond": 32.0,
+      "resist": 43.0,
+      "sal": 62.0,
+      "press": 442.0,
+      "depth": 565.0,
+      "ph": 12.0,
+      "phmV": 62.0,
+      "odoSat": 39.0,
+      "odoConc": 48.0,
+      "turbid": 45.0,
+      "battery": 6.3
+    },
+    {
+      "samplingTimeStamp": {
+        "time": 1242025949645,
+        "timezone": "America/Los_Angeles"
+      },
+      "temp": 87.0,
+      "cond": 35.0,
+      "resist": 45.0,
+      "sal": 67.0,
+      "press": 443.0,
+      "depth": 565.0,
+      "ph": 12.0,
+      "phmV": 65.0,
+      "odoSat": 39.0,
+      "odoConc": 88.0,
+      "turbid": 40.0,
+      "battery": 5.0
+    }
+  ]
+}
+
+}}}
+
+As one of the requirements is to have an persistent layer that handles any data type, this layer transforms the POJOS into JSON, and then might use the Key-Value Pair (KVP) data store to store the information. This next debug message shows the MouseActionsContainer being flushed into the Database.
+
+{{{
+2009-05-10 22:47:54,437; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Retrieving all transient messages 
+to be flushed...
+2009-05-10 22:47:54,438; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Retrieving all messages on transient state
+2009-05-10 22:47:54,439; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Preparing to transfer messages 
+1 to database...
+2009-05-10 22:47:54,439; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Sensor location: 
+192.168.0.100:null,null
+2009-05-10 22:47:54,440; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Message ID: 
+9f56-4ff5-6e05464e-834c-b71918ecdf96
+2009-05-10 22:47:54,440; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Message Type: MeasureMessage
+2009-05-10 22:47:54,440; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Message Content Type: 
+MouseActionsContainer
+2009-05-10 22:47:54,440; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Stored at 05/10/2009 22:47:07
+2009-05-10 22:47:54,446; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Key: 
+192.168.0.100:org.netbeams.dsp.demo.mouseactions.MouseActionsContainer
+2009-05-10 22:47:54,678; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: value: {
+  "mouseAction": [
+    {
+      "x": 405,
+      "y": 100,
+      "button": "NONE",
+      "event": "ENTERED"
+    },
+   {
+      "x": 323,
+      "y": 99,
+      "button": "LEFT",
+      "event": "CLICKED"
+    },
+    {
+      "x": 322,
+      "y": 99,
+      "button": "NONE",
+      "event": "MOVED"
+    },
+    {
+      "x": 322,
+      "y": 98,
+      "button": "NONE",
+      "event": "MOVED"
+    }
+  ]
+}
+}}}
