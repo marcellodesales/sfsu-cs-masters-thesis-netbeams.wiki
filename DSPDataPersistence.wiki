@@ -248,6 +248,7 @@ instead passing directly the configuration file.
 again complains about not being able to find mapping xml file.
     3b. I had to use getResource to read each of the mapping file and feed into
 hibernate using addURL as follows:
+{{{
       Properties props = new Properties();
       props.load(bc.getBundle().getResource("/hibernate.properties").openStream(
 ));
@@ -257,17 +258,18 @@ hibernate using addURL as follows:
      Configuration config = new Configuration()
                         .addURL(url)
                         .setProperties(props);
-
+}}}
 4. After I did the above changes, hibernate still complains not being able
 to find the persistent class. I realized it might be the class loading issue.
 So according to Erik's suggestion, I added the following in the start mehod
 of my application bundle:
+{{{
        ClassLoader classLoader =
                 getClass().getClassLoader();
 
         Thread.currentThread()
                 .setContextClassLoader(classLoader);
-
+}}}
 Now it is working now. But I'm still not very happy with feeding hibernate
 with mapping files one by one. Any ideas?
 ----
