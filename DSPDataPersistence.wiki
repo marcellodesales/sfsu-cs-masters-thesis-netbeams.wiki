@@ -183,9 +183,6 @@ MouseActionsContainer
     },
     {
       "x": 322,
-
-
-
       "y": 99,
       "button": "NONE",
       "event": "MOVED"
@@ -279,7 +276,7 @@ with mapping files one by one. Any ideas?
 
 The relational model to store the data will use Key-Value Pair structure to store the properties of sensors. Configurations for a given project will relate the sensors and the DSP Components existent. Consider the relational model below:
 
-http://i39.tinypic.com/2i9r2iw.jpg
+http://i40.tinypic.com/8znwk1.jpg
 
 Here's the complete SQL for the model.
 
