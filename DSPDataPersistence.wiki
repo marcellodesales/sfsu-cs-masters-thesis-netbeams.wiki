@@ -185,6 +185,7 @@ MouseActionsContainer
       "x": 322,
 
 
+
       "y": 99,
       "button": "NONE",
       "event": "MOVED"
@@ -273,3 +274,311 @@ of my application bundle:
 Now it is working now. But I'm still not very happy with feeding hibernate
 with mapping files one by one. Any ideas?
 ----
+
+= Designing the Data Model = 
+
+The relational model to store the data will use Key-Value Pair structure to store the properties of sensors. Configurations for a given project will relate the sensors and the DSP Components existent. Consider the relational model below:
+
+http://i39.tinypic.com/2i9r2iw.jpg
+
+Here's the complete SQL for the model.
+
+{{{
+-- 3/10/2009 22:53:40 PM
+
+-- ----------------------------------
+
+-- Alias: dsp-persistence at localhost
+
+-- Database name: dsp-persistence
+
+-- Host: localhost
+
+-- Port number: 3306
+
+-- Session ID: 1
+
+-- Character set: utf8
+
+-- Collation: utf8_bin
+
+
+
+
+
+SET FOREIGN_KEY_CHECKS=0;
+
+
+
+CREATE DATABASE `dsp-persistence`
+
+  CHARACTER SET `utf8`
+
+  COLLATE `utf8_bin`;
+
+
+
+USE `dsp-persistence`;
+
+
+
+/* Tables */
+
+CREATE TABLE `configuration` (
+
+  `configuration_id`   int(10) UNSIGNED AUTO_INCREMENT NOT NULL,
+
+  `title`              varchar(255) NOT NULL,
+
+  `description`        text,
+
+  `creation_time`      timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
+
+  `update_time`        timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
+
+  `last_update_notes`  text,
+
+  PRIMARY KEY (`configuration_id`)
+
+) ENGINE = InnoDB;
+
+
+
+CREATE TABLE `configuration_x_sensor_x_dsp_component` (
+
+  `configuration_id`  int(10) UNSIGNED NOT NULL,
+
+  `sensor_id`         int(10) UNSIGNED NOT NULL,
+
+  `component_id`      int(10) UNSIGNED NOT NULL,
+
+  `priority`          int(10) UNSIGNED,
+
+  PRIMARY KEY (`configuration_id`, `sensor_id`, `component_id`)
+
+) ENGINE = InnoDB;
+
+
+
+CREATE TABLE `dsp_component` (
+
+  `component_id`  int(10) UNSIGNED AUTO_INCREMENT NOT NULL,
+
+  `name`          varchar(255) NOT NULL,
+
+  `content_type`  varchar(255) NOT NULL,
+
+  `file_name`     varchar(255) NOT NULL,
+
+  PRIMARY KEY (`component_id`)
+
+) ENGINE = InnoDB;
+
+
+
+CREATE TABLE `sensor` (
+
+  `sensor_id`   int(10) UNSIGNED AUTO_INCREMENT NOT NULL,
+
+  `type_id`     int(10) UNSIGNED NOT NULL,
+
+  `ip_address`  varchar(11) NOT NULL,
+
+  `latitude`    float,
+
+  `longitude`   int,
+
+  PRIMARY KEY (`sensor_id`)
+
+) ENGINE = InnoDB;
+
+
+
+CREATE TABLE `sensor_data` (
+
+  `sensor_id`      int(10) UNSIGNED AUTO_INCREMENT NOT NULL PRIMARY KEY,
+
+  `content_type`   varchar(255),
+
+  `sampling_time`  timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  `key`            varchar(255) NOT NULL,
+
+  `value`          varchar(255) NOT NULL COMMENT 'This represents the value of the key.',
+
+  PRIMARY KEY (`sensor_id`)
+
+) ENGINE = InnoDB
+
+  COMMENT = 'This sensor data is a key-value data table';
+
+
+
+CREATE TABLE `sensor_type` (
+
+  `type_id`  int(10) UNSIGNED AUTO_INCREMENT NOT NULL,
+
+  `name`     varchar(255) NOT NULL,
+
+  `url`      varchar(255) NOT NULL,
+
+  PRIMARY KEY (`type_id`)
+
+) ENGINE = InnoDB;
+
+
+
+/* Indexes */
+
+CREATE INDEX `current_dsp_component_fk`
+
+  ON `configuration_x_sensor_x_dsp_component`
+
+  (`component_id`);
+
+
+
+CREATE INDEX `current_sensor_fk`
+
+  ON `configuration_x_sensor_x_dsp_component`
+
+  (`sensor_id`);
+
+
+
+CREATE UNIQUE INDEX `file_name`
+
+  ON `dsp_component`
+
+  (`file_name`);
+
+
+
+CREATE UNIQUE INDEX `ip_address`
+
+  ON `sensor`
+
+  (`ip_address`);
+
+
+
+CREATE INDEX `sensor_data_content_type_index`
+
+  ON `sensor_data`
+
+  (`content_type`);
+
+
+
+CREATE INDEX `sensor_data_Index_key_sampling_time`
+
+  ON `sensor_data`
+
+  (`sampling_time`);
+
+
+
+CREATE INDEX `sensor_data_Index_pk`
+
+  ON `sensor_data`
+
+  (`sensor_id`);
+
+
+
+CREATE INDEX `sensor_data_Index_sampling_time`
+
+  ON `sensor_data`
+
+  (`sampling_time`);
+
+
+
+CREATE UNIQUE INDEX `name`
+
+  ON `sensor_type`
+
+  (`name`);
+
+
+
+CREATE UNIQUE INDEX `url`
+
+  ON `sensor_type`
+
+  (`url`);
+
+
+
+/* Foreign Keys */
+
+ALTER TABLE `configuration_x_sensor_x_dsp_component`
+
+  ADD CONSTRAINT `current_dsp_component_fk`
+
+  FOREIGN KEY (`component_id`)
+
+    REFERENCES `dsp_component`(`component_id`)
+
+    ON DELETE CASCADE
+
+    ON UPDATE NO ACTION;
+
+
+
+ALTER TABLE `configuration_x_sensor_x_dsp_component`
+
+  ADD CONSTRAINT `current_sensor_fk`
+
+  FOREIGN KEY (`sensor_id`)
+
+    REFERENCES `sensor`(`sensor_id`)
+
+    ON DELETE CASCADE
+
+    ON UPDATE NO ACTION;
+
+
+
+ALTER TABLE `configuration_x_sensor_x_dsp_component`
+
+  ADD CONSTRAINT `current_x_configuration_fk`
+
+  FOREIGN KEY (`configuration_id`)
+
+    REFERENCES `configuration`(`configuration_id`)
+
+    ON DELETE CASCADE
+
+    ON UPDATE NO ACTION;
+
+
+
+ALTER TABLE `sensor`
+
+  ADD CONSTRAINT `sensor_x_type_fk`
+
+  FOREIGN KEY (`type_id`)
+
+    REFERENCES `sensor_type`(`type_id`)
+
+    ON DELETE CASCADE
+
+    ON UPDATE NO ACTION;
+
+
+
+ALTER TABLE `sensor_data`
+
+  ADD CONSTRAINT `sensor_data_x_sensor_fk`
+
+  FOREIGN KEY (`sensor_id`)
+
+    REFERENCES `sensor`(`sensor_id`)
+
+    ON DELETE CASCADE
+
+    ON UPDATE NO ACTION;
+
+
+}}}
