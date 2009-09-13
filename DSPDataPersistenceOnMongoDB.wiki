@@ -1,0 +1,21 @@
+#labels persistence,mongodb
+#Description of the persistence model for the DSP Messages using a Document-Oriented System
+
+= Introduction =
+
+This page describes the persistence model using a mongoDB, a document-oriented system based on the best features from a KVP and a RDBS databases. Although this document will cover a new architecture chosen during the technology research, it will be referencing the first version of the DSPDataPersistence as necessary to avoid repeating information. 
+
+Last, but not least, this document will be guided by the comments regarding revisions r584 and r585.
+
+= Persisting Generic Sensor Data into a Datastore =
+
+Have you ever wondered how a car captures the temperature from the environment? And when a car is beeping saying that the passenger is not using a seat belt? All in all, these information are based on collected and processed sensed data that a modern cars contain. However, imagine a collection of boats in an ocean collecting data about not only the temperature, but also the salinity and pH of each of their position. In this way, the aggregated data can be used by biologists in order to determine something meaningful during a week, a month, etc, and draw analysis results about the area or make future predictions.
+
+The two examples described above are examples of how   
+
+= Materials =
+
+ # Update your working copy with revision r585;
+ # Run the task *"setup-mongodb"* from the automated ANT script is available at /branches/marcello/persistence/versions/v2/apps/osgi-bundles/dsp/DSPDataPersistence/build.xml. Make sure to add the mongodb/bin into the PATH if you want to execute any mongoDB related shell script from any directory of your system;
+
+= Experiment =
