@@ -349,18 +349,26 @@ Other logs are located at http://code.google.com/p/netbeams/source/browse/#svn/b
 mongoDB has an export facility shell called mongoexport. It can export the data in JSON format or CSV. One may also write its own export tool in any of the languages such as Java, PHP, Python, Perl, Ruby, among others. A list of the existing drivers in different languages is provided at http://www.mongodb.org/display/DOCS/Drivers. The following command can be executed to have the exported version of the data in CSV (read the help output of the command for details).
 
 {{{
-mongoexport -d $DATABASE_NAME -c $COLLECTION_NAME --dbpath $DATA_DIR --csv -f "_id,sensor_ip_address,transaction_time,fact_time,data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,data.depth,data.ph,data.pH_mv,data.odo_sat,data.odo_condition,data.turbidity,data.battery" -o $MONGO_DATA_EXPORT_CSV
+mongoexport -d $DATABASE_NAME -c $COLLECTION_NAME --dbpath $DATA_DIR --csv -f "_id,sensor_ip_address,transaction_time,fact_time,
+data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,data.depth,data.ph,data.pH_mv,data.odo_sat,
+data.odo_condition,data.turbidity,data.battery" -o $MONGO_DATA_EXPORT_CSV
 }}}
 
 The result of the export can be downloaded at http://netbeams.googlecode.com/files/experiment-1000000-data-exported-20090913-053538.csv.tar.gz. The first items of the list is shown below. Note that the columns were printed in the order provided in the export command. This feature was fixed after I found a bug as described at (http://groups.google.com/group/mongodb-user/browse_thread/thread/d7f1685d006ae4c7).
 
 {{{
-_id,sensor_ip_address,transaction_time,fact_time,data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,data.depth,data.ph,data.pH_mv,data.odo_sat,data.odo_condition,data.turbidity,data.battery
-"d36f400700e8ac4a00070600","192.168.0.136",1252845473412,1252845377000,"86.64","164.8","59.7","4594.6","0.06","0.09","2.32","6.49","-79.0","69.6","18.29","0.2","9.8"
-"d36f400700e8ac4a00080600","192.168.0.136",1252845473412,1252845377000,"32.79","175.6","135.0","5346.77","0.07","1.289","2.477","7.5","-48.7","8.6","41.8","0.1","9.4"
-"d36f400700e8ac4a00090600","192.168.0.136",1252845473412,1252845377000,"93.43","78.7","86.0","2467.38","0.01","1.384","0.287","0.47","-90.9","63.2","2.67","0.2","5.1"
-"d36f400700e8ac4a000a0600","192.168.0.136",1252845473412,1252845377000,"72.17","179.3","7.3","2614.64","0.01","0.352","2.412","0.11","-85.5","90.6","59.33","0.2","7.8"
-"d36f400700e8ac4a000b0600","192.168.0.136",1252845473412,1252845377000,"76.31","168.1","39.7","413.49","0.08","0.45","2.81","7.87","-8.2","19.5","54.78","0.0","3.4"
+_id,sensor_ip_address,transaction_time,fact_time,data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,
+data.depth,data.ph,data.pH_mv,data.odo_sat,data.odo_condition,data.turbidity,data.battery
+"d36f400700e8ac4a00070600","192.168.0.136",1252845473412,1252845377000,"86.64","164.8","59.7","4594.6","0.06","0.09","2.32","6.49","-79.0",
+"69.6","18.29","0.2","9.8"
+"d36f400700e8ac4a00080600","192.168.0.136",1252845473412,1252845377000,"32.79","175.6","135.0","5346.77","0.07","1.289","2.477","7.5","-48.7",
+"8.6","41.8","0.1","9.4"
+"d36f400700e8ac4a00090600","192.168.0.136",1252845473412,1252845377000,"93.43","78.7","86.0","2467.38","0.01","1.384","0.287","0.47","-90.9",
+"63.2","2.67","0.2","5.1"
+"d36f400700e8ac4a000a0600","192.168.0.136",1252845473412,1252845377000,"72.17","179.3","7.3","2614.64","0.01","0.352","2.412","0.11","-85.5",
+"90.6","59.33","0.2","7.8"
+"d36f400700e8ac4a000b0600","192.168.0.136",1252845473412,1252845377000,"76.31","168.1","39.7","413.49","0.08","0.45","2.81","7.87","-8.2",
+"19.5","54.78","0.0","3.4"
 }}}
 
 === Data Access through Java API and REST Web Services ===
