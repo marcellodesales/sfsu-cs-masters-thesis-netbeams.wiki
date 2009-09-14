@@ -7,7 +7,7 @@ Description of the persistence model for the DSP Messages using a Document-Orien
 
 = Persisting Generic Sensor Data into a Datastore =
 
-|| <img src=http://sensorwebs.jpl.nasa.gov/images/sensors.jpg width=150% height=150%> <img src=http://groups.csail.mit.edu/drl/wiki/images/d/db/amour_with_sensors.jpg width=150% height=150%> <img width=150% height=150% src=http://i.treehugger.com/images/2007/10/24/sensor%20platform-jj-001.jpg> || Sensor networks are commonly used in the scientific community, serving as tools to monitor the state of the environment. How can an entire city be evacuated when a volcano is starting to erupt? [http://esto.nasa.gov/info_technologies_SensorWeb.html NASA] uses sensors to collect data from specific volcanoes around the world that has given properties, informing researchers about their internal activity and behavior. What about a collection of under-water sensors collecting data about not only temperature, but also the salinity and pH of each of their positions? <BR><BR>No matter how data is collected, sensors collaborating in a network will produce meaningful data for the users based on environment conditions. In this way, sampling data can be collected during a week, a month, or any specific period of time in order draw analysis results about the state of the environment in different moments. <BR><BR>When it comes to the data representation, however, each sensor's Architect/Engineer had previously come up with his/her own *Metadata* to describe the sensor's properties. For example, the car's temperature and the water's salinity and temperature are different properties applied to the car and water, respectively. In this way, sensors may contain several dozens or even hundreds of different properties, which can semantically identify data for different objects. Finally, what if an existing sensor network is added a newly invented sensor with different properties or value types?<BR><BR> Considering the "dynamic sensor network" of today's world, here's a list of properties that can drive the architecture of new solutions: <BR>* As new sensors can join a dynamic sensor network, the model might accommodate a completely different list of properties when compared to the existing ones from the already existing sensors in the network; <BR>* The model can closely relate to the relational model and yet just have properties described as key-value pairs, since the "sensed-collected" data are mostly in the key-value pair format;||
+|| <img src=http://sensorwebs.jpl.nasa.gov/images/sensors.jpg width=100% height=100%> <img src=http://groups.csail.mit.edu/drl/wiki/images/d/db/amour_with_sensors.jpg width=100% height=100%> <img width=100% height=100% src=http://i.treehugger.com/images/2007/10/24/sensor%20platform-jj-001.jpg> || Sensor networks are commonly used in the scientific community, serving as tools to monitor the state of the environment. How can an entire city be evacuated when a volcano is starting to erupt? [http://esto.nasa.gov/info_technologies_SensorWeb.html NASA] uses sensors to collect data from specific volcanoes around the world that has given properties, informing researchers about their internal activity and behavior. What about a collection of under-water sensors collecting data about not only temperature, but also the salinity and pH of each of their positions? <BR><BR>No matter how data is collected, sensors collaborating in a network will produce meaningful data for the users based on environment conditions. In this way, sampling data can be collected during a week, a month, or any specific period of time in order draw analysis results about the state of the environment in different moments. <BR><BR>When it comes to the data representation, however, each sensor's Architect/Engineer had previously come up with his/her own *Metadata* to describe the sensor's properties. For example, the car's temperature and the water's salinity and temperature are different properties applied to the car and water, respectively. In this way, sensors may contain several dozens or even hundreds of different properties, which can semantically identify data for different objects. Finally, what if an existing sensor network is added a newly invented sensor with different properties or value types?<BR><BR> Considering the "dynamic sensor network" of today's world, here's a list of properties that can drive the architecture of new solutions: <BR>* As new sensors can join a dynamic sensor network, the model might accommodate a completely different list of properties when compared to the existing ones from the already existing sensors in the network; <BR>* The model can closely relate to the relational model and yet just have properties described as key-value pairs, since the "sensed-collected" data are mostly in the key-value pair format;||
 
 == Choosing a Data Model for Sensor Networks ==
 
@@ -111,7 +111,55 @@ As mentioned before, the data "travels" from the sensors to the DSP platform usi
 
 The output from the execution of the netBEAMS bundle is shown on [DSPDataPersistence]. The process of transforming it into a mongoDB ready data is described in the next sections.
 
- * Describe the Mongo's OBJECT Strucuture
+The netBEAMS to mongoDB conversion is given at the DSPMongoCRUDService class, which uses the mongoDB Java driver. See the artifact http://code.google.com/p/netbeams/source/browse/branches/marcello/persistence/versions/v2/apps/osgi-bundles/dsp/DSPDataPersistence/src/org/netbeams/dsp/persistence/controller/DSPMongoCRUDService.java for details.
+
+The following code snippet is the method that inserts the message content from the DSP message of the PersistentMessageUnit into the mongoDB. mongoDB drivers use the BasicDBObject instance to set key and values. The keys and values are created and then saved into the mongoDB.
+
+{{{
+    /**
+     * Inserts the DSP Message Content into the mongoDB as it is extracted and converted from the given 
+     * PersistentMessageUnit.
+     * @param tranMsg is the PersistentMessageUnit containing information about the sensor location and the message.
+     * @throws UnknownHostException
+     * @throws MongoException
+     */
+    public static void insertPersistentUnitMessageContents(PersistentMessageUnit tranMsg) throws UnknownHostException,
+            MongoException {
+        DBCollection netbeamsDbCollection = getPersistenceStorage(tranMsg);
+        MessageContent messageContent = tranMsg.getDspMessage().getBody().getAny();
+        System.out.println("Starting mongodb transaction at " + DATE_FORMATTER.format(new Date()));
+        getNetbeamMongoDb().requestStart();
+        if (messageContent instanceof SondeDataContainer) {
+            SondeDataContainer sondeContainer = (SondeDataContainer) messageContent;
+            for (SondeDataType sondeData : sondeContainer.getSondeData()) {
+                BasicDBObject docValue = new BasicDBObject();
+                docValue.put("temperature", "" + sondeData.getTemp().floatValue());
+                docValue.put("sp_condition", "" + sondeData.getSpCond().floatValue());
+                docValue.put("condition", "" + sondeData.getCond().floatValue());
+                docValue.put("resistence", "" + sondeData.getResist().floatValue());
+                docValue.put("salinitude", "" + sondeData.getSal().floatValue());
+                docValue.put("pressure", "" + sondeData.getPress().floatValue());
+                docValue.put("depth", "" + sondeData.getDepth().floatValue());
+                docValue.put("ph", "" + sondeData.getPH().floatValue());
+                docValue.put("pH_mv", "" + sondeData.getPhmV().floatValue());
+                docValue.put("odo_sat", "" + sondeData.getODOSat().floatValue());
+                docValue.put("odo_condition", "" + sondeData.getODOConc().floatValue());
+                docValue.put("turbidity", "" + sondeData.getTurbid().floatValue());
+                docValue.put("battery", "" + sondeData.getBattery().floatValue());
+
+                BasicDBObject docKey = buildKeySegment(tranMsg);
+                // extract the fact time from the message, adding to the key
+                docKey.put("fact_time", sondeData.getDateTime().getTimeInMillis());
+                docKey.put("data", docValue);
+                // insert the final collection
+                netbeamsDbCollection.insert(docKey);
+            }
+        }
+        getNetbeamMongoDb().requestDone();
+    }
+
+}}}
+
  * Describe the translator from DSP Message to mongoDB format
 
 == Setting up the environment == 
