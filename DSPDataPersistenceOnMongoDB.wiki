@@ -42,7 +42,7 @@ Our case study is based on the [http://www.netbeams.org NetBEAMS] sensor network
  * 130 Bytes are transmitted per sensor;
  * 6 minutes is the delay between each reading;
 
-The connection between the netBEAMS DSP and the YSI sonde is done through an R232 connection (Serial) through the DSP OSGi bundle that will "produce" data to the sensor network. The following snapshot is an example of the 130 bytes of data transferred from the YSI data stream:
+The connection between the netBEAMS DSP and the YSI sonde is done through an RS-232 connection (Serial) through the DSP OSGi bundle that will "produce" data to the sensor network. The following snapshot is an example of the 130 bytes of data transferred from the YSI data stream:
 
 {{{
 "  21.20    193    179 5588.40   0.09   0.084   0.059  7.98   -79.6   99.5   8.83     0.4     8.7"
@@ -142,6 +142,14 @@ The steps are as follows:
 == Experiment ==
 
 The execution of the command-line script will launch the mongoDB, remove old files, generate the given number of elements and insert them into the database, and will display the results, giving the shell access to the current database.
+
+The goals are as follows:
+
+ # Generate a random number of SondeDataType with random values;
+ # Transform the random data into one used by the mongoDB to be inserted into the Database;
+ # After the transaction has been completed, the property of durability of database systems has to stand true: the data must be saved in files;
+ # Query of the persisted data can be provided via API or via shell;
+ # The ability to export the data to different formats, including CSV files, is a must for interoperability with spreadsheets, etc.
 
 === Main Experiment output ===
 
@@ -302,7 +310,10 @@ An example about retrieving the first element of the collection can be done usin
 
 {{{
 > db.SondeDataContainer.findOne()
-{"_id" :  ObjectId( "d36f4007b7e7ac4a03c60000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "45.01" , "sp_condition" : "37.6" , "condition" : "145.8" , "resistence" : "159.77" , "salinitude" : "0.0" , "pressure" : "0.391" , "depth" : "0.46" , "ph" : "5.64" , "pH_mv" : "-62.1" , "odo_sat" : "89.7" , "odo_condition" : "59.34" , "turbidity" : "0.0" , "battery" : "9.4"}}
+{"_id" :  ObjectId( "d36f4007b7e7ac4a03c60000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , 
+"transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "45.01" , "sp_condition" : "37.6" 
+, "condition" : "145.8" , "resistence" : "159.77" , "salinitude" : "0.0" , "pressure" : "0.391" , "depth" : "0.46" , "ph" : "5.64" , 
+"pH_mv" : "-62.1" , "odo_sat" : "89.7" , "odo_condition" : "59.34" , "turbidity" : "0.0" , "battery" : "9.4"}}
 }}}
 
 The query based on attributes can be done using the "dot" notation, as you navigate through the JSON documents. Additionally, you can use the functions as aggregated on the result of others. This next example counts the number of documents with the key "data.ph" equals to "5.64". (THIS REVISION USES STRIGS AS THE DATATYPE AS A BUG). 
@@ -316,14 +327,85 @@ The following example is the output of the first 3 documents from the same previ
 
 {{{
 > db.SondeDataContainer.find({"data.ph":"5.64"}).limit(3)
-{"_id" :  ObjectId( "d36f4007b7e7ac4a03c60000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "45.01" , "sp_condition" : "37.6" , "condition" : "145.8" , "resistence" : "159.77" , "salinitude" : "0.0" , "pressure" : "0.391" , "depth" : "0.46" , "ph" : "5.64" , "pH_mv" : "-62.1" , "odo_sat" : "89.7" , "odo_condition" : "59.34" , "turbidity" : "0.0" , "battery" : "9.4"}}
-{"_id" :  ObjectId( "d36f4007b7e7ac4a1fc80000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "46.71" , "sp_condition" : "60.8" , "condition" : "160.6" , "resistence" : "1399.4" , "salinitude" : "0.01" , "pressure" : "1.057" , "depth" : "2.485" , "ph" : "5.64" , "pH_mv" : "-16.3" , "odo_sat" : "58.8" , "odo_condition" : "19.29" , "turbidity" : "0.2" , "battery" : "9.2"}}
-{"_id" :  ObjectId( "d36f4007b8e7ac4a1ec90000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "69.99" , "sp_condition" : "39.0" , "condition" : "115.7" , "resistence" : "3490.92" , "salinitude" : "0.05" , "pressure" : "0.537" , "depth" : "0.544" , "ph" : "5.64" , "pH_mv" : "-73.8" , "odo_sat" : "81.4" , "odo_condition" : "2.44" , "turbidity" : "0.0" , "battery" : "3.1"}}
+{"_id" :  ObjectId( "d36f4007b7e7ac4a03c60000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" 
+, "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "45.01" , "sp_condition" : "37.6" , 
+"condition" : "145.8" , "resistence" : "159.77" , "salinitude" : "0.0" , "pressure" : "0.391" , "depth" : "0.46" , "ph" : "5.64" , 
+"pH_mv" : "-62.1" , "odo_sat" : "89.7" , "odo_condition" : "59.34" , "turbidity" : "0.0" , "battery" : "9.4"}}
+{"_id" :  ObjectId( "d36f4007b7e7ac4a1fc80000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , 
+"transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "46.71" , "sp_condition" : "60.8" , 
+"condition" : "160.6" , "resistence" : "1399.4" , "salinitude" : "0.01" , "pressure" : "1.057" , "depth" : "2.485" , "ph" : "5.64" , 
+"pH_mv" : "-16.3" , "odo_sat" : "58.8" , "odo_condition" : "19.29" , "turbidity" : "0.2" , "battery" : "9.2"}}
+{"_id" :  ObjectId( "d36f4007b8e7ac4a1ec90000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , 
+"transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "69.99" , "sp_condition" : "39.0" , 
+"condition" : "115.7" , "resistence" : "3490.92" , "salinitude" : "0.05" , "pressure" : "0.537" , "depth" : "0.544" , "ph" : "5.64" , 
+"pH_mv" : "-73.8" , "odo_sat" : "81.4" , "odo_condition" : "2.44" , "turbidity" : "0.0" , "battery" : "3.1"}}
 > 
 }}}
 
 Other logs are located at http://code.google.com/p/netbeams/source/browse/#svn/branches/marcello/persistence/versions/v2/persistence/logs
 
+=== Exporting the data into Spreasheets format (CSV) ===
+
+mongoDB has an export facility shell called mongoexport. It can export the data in JSON format or CSV. One may also write its own export tool in any of the languages such as Java, PHP, Python, Perl, Ruby, among others. A list of the existing drivers in different languages is provided at http://www.mongodb.org/display/DOCS/Drivers. The following command can be executed to have the exported version of the data in CSV (read the help output of the command for details).
+
+{{{
+mongoexport -d $DATABASE_NAME -c $COLLECTION_NAME --dbpath $DATA_DIR --csv -f "_id,sensor_ip_address,transaction_time,fact_time,data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,data.depth,data.ph,data.pH_mv,data.odo_sat,data.odo_condition,data.turbidity,data.battery" -o $MONGO_DATA_EXPORT_CSV
+}}}
+
+The result of the export can be downloaded at http://netbeams.googlecode.com/files/experiment-1000000-data-exported-20090913-053538.csv.tar.gz. The first items of the list is shown below. Note that the columns were printed in the order provided in the export command. This feature was fixed after I found a bug as described at (http://groups.google.com/group/mongodb-user/browse_thread/thread/d7f1685d006ae4c7).
+
+{{{
+_id,sensor_ip_address,transaction_time,fact_time,data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,data.depth,data.ph,data.pH_mv,data.odo_sat,data.odo_condition,data.turbidity,data.battery
+"d36f400700e8ac4a00070600","192.168.0.136",1252845473412,1252845377000,"86.64","164.8","59.7","4594.6","0.06","0.09","2.32","6.49","-79.0","69.6","18.29","0.2","9.8"
+"d36f400700e8ac4a00080600","192.168.0.136",1252845473412,1252845377000,"32.79","175.6","135.0","5346.77","0.07","1.289","2.477","7.5","-48.7","8.6","41.8","0.1","9.4"
+"d36f400700e8ac4a00090600","192.168.0.136",1252845473412,1252845377000,"93.43","78.7","86.0","2467.38","0.01","1.384","0.287","0.47","-90.9","63.2","2.67","0.2","5.1"
+"d36f400700e8ac4a000a0600","192.168.0.136",1252845473412,1252845377000,"72.17","179.3","7.3","2614.64","0.01","0.352","2.412","0.11","-85.5","90.6","59.33","0.2","7.8"
+"d36f400700e8ac4a000b0600","192.168.0.136",1252845473412,1252845377000,"76.31","168.1","39.7","413.49","0.08","0.45","2.81","7.87","-8.2","19.5","54.78","0.0","3.4"
+}}}
+
+=== Data Access through Java API and REST Web Services ===
+
+The mongoDB server offers different drivers to access the data, as well as the Web Services.
+
+ * The Java tutorial on the drivers is located at http://www.mongodb.org/display/DOCS/Java+Tutorial. The driver is located on the NETBEAMS/versions/v2/thirdparty/mongodb directory;
+
+ * The REST API can be called from any HTTP client. At the time of the editing, this feature is still under alpha version. Check the documentation at http://www.mongodb.org/display/DOCS/Http+Interface for details. 
+
+The following HTTP GET Request method returns the first 2 documents in the collection:
+
+{{{
+http://127.0.0.1:28017/netbeams/SondeDataContainer/?limit=-2
+}}}
+
+The results are as follows:
+
+{{{
+{
+  "offset" : 0,
+  "rows": [
+    { "_id" : "df6f400736f4ac4aa5b89e00", "sensor_ip_address" : "192.168.0.38", "message_id" : "d7d1b341-61e5-467d-b262-23ed91729c8d", 
+"transaction_time" : 1252848693837, "fact_time" : 1252848691000, "data" : { "temperature" : "60.16", "sp_condition" : "31.0", "condition" : "20.8", 
+"resistence" : "1851.17", "salinitude" : "0.02", "pressure" : "1.351", "depth" : "0.893", "ph" : "8.02", "pH_mv" : "-32.5", "odo_sat" : "63.3", 
+"odo_condition" : "20.25", "turbidity" : "0.1", "battery" : "3.8" } } ,
+    { "_id" : "df6f400737f4ac4aa6b89e00", "sensor_ip_address" : "192.168.0.38", "message_id" : "d7d1b341-61e5-467d-b262-23ed91729c8d", 
+"transaction_time" : 1252848693837, "fact_time" : 1252848691000, "data" : { "temperature" : "39.5", "sp_condition" : "159.9", "condition" : "32.1", 
+"resistence" : "4551.39", "salinitude" : "0.02", "pressure" : "0.087", "depth" : "1.971", "ph" : "0.86", "pH_mv" : "-77.7", "odo_sat" : "5.7", 
+"odo_condition" : "29.97", "turbidity" : "0.2", "battery" : "1.2" } }
+  ],
+
+  "total_rows" : 2 ,
+  "query" : {} ,
+  "millis" : 0
+}
+
+}}}
+
 == Experiment Analysis ==
 
  * Memory, Performance, How it scales, etc.
+ * Data Access through different mechanisms
+  * Iteractive Shell: mongo shell;
+  * Exporting the data: mongoexport shell to JSON or CSV;
+  * Through the API using Java, Python, Perl, etc;
+  * Through the REST Web Services 
+ * File system: complete data directory that can be used with mongoDB with 1 million documents can be downloaded at http://netbeams.googlecode.com/files/netbeams-mongodb-1000000-data.tar.gz.
