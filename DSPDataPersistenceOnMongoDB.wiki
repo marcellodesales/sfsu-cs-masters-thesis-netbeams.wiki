@@ -30,7 +30,7 @@ mongoDB supports storage based on collections of data, stored using the JSON sty
 
 = Experiment: Saving 1 Million Objects into mongoDB = 
 
-Considering how much dynamic sensors can scale in size, I have designed an experiment that generates 1 million Sonde Data Types to be saved in a mongoDB server.
+Considering how much dynamic sensors can scale in size, I have designed an experiment that generates 1 million Sonde Data Types to be saved in a mongoDB server. The goal of the experiment is to use a single node as the single point of persistence without any replication mechanism.
 
 http://www.saic.com/docs/media-library/buoy-diagram.jpg
 
@@ -129,7 +129,201 @@ Some remarks about the creation of the items in the collections:
 
  * In case a message container contains multiple readings in a message container, each item will be counted individually.
 
- # Update your working copy with revision r585;
- # Run the task *"setup-mongodb"* from the automated ANT script is available at /branches/marcello/persistence/versions/v2/apps/osgi-bundles/dsp/DSPDataPersistence/build.xml. Make sure to add the mongodb/bin into the PATH if you want to execute any mongoDB related shell script from any directory of your system;
+The steps are as follows:
 
-= Experiment =
+ # Update your working copy with revision r585 from my branche;
+ # Run the task *setup-mongodb* from the automated ANT script is available at *apps/osgi-bundles/dsp/DSPDataPersistence/build.xml*. Also, make sure to add the directory *mongodb/bin* into the PATH if you want to execute any mongoDB related shell script from any directory in your system;
+ # Run the experiment file under the NETBEAMS/persistence/ directoy, passing as a parameter the number of random items you want the simulation to create. Additionally, you can pipe the output to a file using "tee".
+
+{{{
+./run-persistence-experiment 500 | tee running-500.log
+}}}
+
+== Experiment ==
+
+The execution of the command-line script will launch the mongoDB, remove old files, generate the given number of elements and insert them into the database, and will display the results, giving the shell access to the current database.
+
+=== Main Experiment output ===
+
+The following is the snapshot of the file http://code.google.com/p/netbeams/source/browse/branches/marcello/persistence/versions/v2/persistence/logs/experiment-1000000-main-20090912-202055.log
+
+{{{
+########### Netbeams to MongoDB Experiment 20090912-202055.log ############# 
+
+* 1. Cleaning any existing MongoDB data at 'data'
+
+total 12K
+drwxr-xr-x 3 marcello marcello 4.0K 2009-09-12 19:50 .
+drwxrwxrwx 6 marcello marcello 4.0K 2009-09-12 19:48 ..
+drwxr-xr-x 6 marcello marcello 4.0K 2009-09-12 20:06 .svn
+
+* 2. Starting MongoDB Server... NetBEAMS data will be saved at dir 'data'
+
+
+* 3. Ready to run Java experiment with 1000000 samples
+
+Sat Sep 12 20:20:55 Mongo DB : starting : pid = 5831 port = 27017 dbpath = data master = 0 slave = 0  32-bit 
+
+** NOTE: when using MongoDB 32 bit, you are limited to about 2 gigabytes of data
+**       see http://blog.mongodb.org/post/137788967/32-bit-limitations for more
+
+Sat Sep 12 20:20:55 db version v1.0.0, pdfile version 4.4
+Sat Sep 12 20:20:55 git version: afe21e02c11f9a923ab1c95edf6fdd95b9a4a51e
+Sat Sep 12 20:20:55 sys info: Linux domU-12-31-39-01-70-B4 2.6.21.7-2.fc8xen #1 SMP Fri Feb 15 12:39:36 EST 2008 i686
+Sat Sep 12 20:20:55 waiting for connections on port 27017
+}}}
+
+These first 3 steps are used to setup the environment for the new execution of the experiment.
+ # Delete any existing database file in the directory NETBEAMS/persistence/data;
+ # Start the mongoDB server, referencing the directory NETBEAMS/persistence/data;
+ # Start the Java application that creates 1 million objects and inserts into the database.
+
+The Java execution started right after the log snippet, and it took the application around 1 minute and half to generate 1 million POJOS with random values. At this point, the conversion of the objects into mongoDB objects and the insertion of each of them is going to take place.
+
+{{{
+Experiment started at 09/12/2009 20:20:56:992
+Starting to generate 1000000 sonde samples at 09/12/2009 20:20:56:993
+Finished Generating 1000000 sonde samples on 88.368 seconds (88368 milliseconds) at 09/12/2009 20:22:25:361 consuming ~6848Kb
+Started saving netbeams samples as mongodb objects at 09/12/2009 20:22:48:25
+Starting mongodb transaction at 09/12/2009 20:22:59:513
+}}}
+
+At this point, the transaction with the mongoDB has been opened, and the database is locked, everything done using the Java driver provided by the mongoDB project. As you can see, the allocation of new file system space starts, as well as the creation of indexes for the new type. Everything from now on will be based on the database netbeams and the collection SondeDataContainer, as described in the beginning of this section.
+
+{{{
+Sat Sep 12 20:20:55 web admin interface listening on port 28017
+Sat Sep 12 20:22:59 connection accepted from 127.0.0.1:19841 #1
+Sat Sep 12 20:22:59 allocating new datafile data/netbeams.ns, filling with zeroes...
+Sat Sep 12 20:22:59 done allocating datafile data/netbeams.ns, size: 16777216, took 0.018 secs
+Sat Sep 12 20:22:59 allocating new datafile data/netbeams.0, filling with zeroes...
+Sat Sep 12 20:23:00 done allocating datafile data/netbeams.0, size: 67108864, took 0.954 secs
+Sat Sep 12 20:23:00 building new index on { _id: ObjId(000000000000000000000000) } for netbeams.SondeDataContainer...done for 0 records
+Sat Sep 12 20:22:59 insert netbeams.SondeDataContainer 979ms
+Sat Sep 12 20:23:00 insert netbeams.SondeDataContainer 0ms
+Sat Sep 12 20:23:00 insert netbeams.SondeDataContainer 0ms
+Sat Sep 12 20:23:00 insert netbeams.SondeDataContainer 0ms
+Sat Sep 12 20:23:00 insert netbeams.SondeDataContainer 0ms
+Sat Sep 12 20:23:00 insert netbeams.SondeDataContainer 0ms
+...
+...
+}}}
+
+The completion of the insertion into the database is completed after almost 3 minutes. Memory consumption went beyond the mark of 1.5Gb (which is not displayed correctly yet). The Java driver closes the connection with the database automatically after the Java program exits.
+
+{{{
+Sat Sep 12 20:25:45 insert netbeams.SondeDataContainer 0ms
+Sat Sep 12 20:25:45 insert netbeams.SondeDataContainer 0ms
+Sat Sep 12 20:25:45 insert netbeams.SondeDataContainer 0ms
+Finished saving netbeams samples to mongodb objects in 176.093 seconds (176093 milliseconds) at 09/12/2009 20:25:44:118 consuming ~11.0Kb
+Experiment finished saving 1000000 sonde samples on MongoDB on 306.883 seconds (306883 milliseconds) at 09/12/2009 20:26:03:876 consuming ~11 Kb
+Sat Sep 12 20:26:21 end connection 127.0.0.1:19841
+
+}}}
+
+The experiment shell outputs the directories where the logs are created, showing the list of files created and the size of them (please don't consider the ones ".svn") as part of the experiment).
+
+{{{
+* 4. Experiments Results on the following logs:
+- Mongo DB Server Output: logs/experiment-1000000-mongodb-server-status-20090912-202055.log
+- NetBEAMS to MongoDB data transfer output: logs/experiment-1000000-netbeams-to-mongodb-20090912-202055.log
+
+* 5. MongoDB data dir 'data' size after experiments...
+
+4.0K	data/.svn/tmp/props
+4.0K	data/.svn/tmp/text-base
+4.0K	data/.svn/tmp/prop-base
+16K	data/.svn/tmp
+4.0K	data/.svn/props
+4.0K	data/.svn/text-base
+4.0K	data/.svn/prop-base
+44K	data/.svn
+1.5G	data
+total 1.5G
+drwxr-xr-x 3 marcello marcello 4.0K 2009-09-12 20:25 .
+drwxrwxrwx 6 marcello marcello 4.0K 2009-09-12 19:48 ..
+-rwxr-xr-x 1 marcello marcello    5 2009-09-12 20:20 mongod.lock
+-rw------- 1 marcello marcello  64M 2009-09-12 20:25 netbeams.0
+-rw------- 1 marcello marcello 128M 2009-09-12 20:23 netbeams.1
+-rw------- 1 marcello marcello 256M 2009-09-12 20:25 netbeams.2
+-rw------- 1 marcello marcello 512M 2009-09-12 20:25 netbeams.3
+-rw------- 1 marcello marcello 512M 2009-09-12 20:25 netbeams.4
+-rw------- 1 marcello marcello  16M 2009-09-12 20:25 netbeams.ns
+drwxr-xr-x 6 marcello marcello 4.0K 2009-09-12 20:06 .svn
+
+}}}
+
+The mongoDB client is running for the use and "check" on the just created data. Instructions are printed as well.
+
+{{{
+* 6. Running the MongDB after the experiments...
+
+ - The database name is 'netbeams'. The collection name is 'ysi'
+ - Type 'use netbeams' to change to that database.
+ - Type 'show collections' to show all the collections in the current database
+ - Type 'db.ysi.*' to issue a command to the collection 'ysi'
+ - Ex: 'db.ysi.count()' = returns the number of elements on the collection 'ysi'
+ -     'db.ysi.findOne()' = returns the first element of the collection 'ysi'
+ -     'db.ysi.find().limit(3)' = returns the first 3 elements of the collection 'ysi'
+ -     'db.ysi.find( {sensor_ip_address:192.168.0.79} ).count())' = returns the number of elements of the collection ysi with the given sensor's ip address.
+ -     'db.ysi.find({data.ph:1.45})' = returns all the elements that has the property 'data.ph' equals to '1.45'
+}}}
+
+=== mongoDB Client Output ===
+
+This was created using the following command. 
+
+{{{
+mongo netbeams | tee output_number_date.log
+}}}
+
+Here, the iterative mongo client shell offers users to verify and navigate on a given database and its collections. This first section shows the connection of the mongo client to the database netbeams. It also highlights the query for the collections available. During the experiment, the SondeDataContainer collection was created as related to the type from the DSP Messages for the YSI Sonde.
+
+The shell references to the mongoDB system can be found at http://www.mongodb.org/display/DOCS/dbshell+Reference 
+
+{{{
+MongoDB shell version: 1.1.0-
+url: netbeams
+connecting to: netbeams
+type "help" for help
+> show collections
+SondeDataContainer
+system.indexes
+}}}
+
+Then, the first verification of the data integrity is regarding the number of elements created. Here, the first count() function on the collection returned 1000000.
+
+{{{
+> 
+> db.SondeDataContainer.count()
+1000000
+}}}
+
+An example about retrieving the first element of the collection can be done using the findOne() function. It will return an element instance on the [http://www.json.org JSON] notation.
+
+{{{
+> db.SondeDataContainer.findOne()
+{"_id" :  ObjectId( "d36f4007b7e7ac4a03c60000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "45.01" , "sp_condition" : "37.6" , "condition" : "145.8" , "resistence" : "159.77" , "salinitude" : "0.0" , "pressure" : "0.391" , "depth" : "0.46" , "ph" : "5.64" , "pH_mv" : "-62.1" , "odo_sat" : "89.7" , "odo_condition" : "59.34" , "turbidity" : "0.0" , "battery" : "9.4"}}
+}}}
+
+The query based on attributes can be done using the "dot" notation, as you navigate through the JSON documents. Additionally, you can use the functions as aggregated on the result of others. This next example counts the number of documents with the key "data.ph" equals to "5.64". (THIS REVISION USES STRIGS AS THE DATATYPE AS A BUG). 
+
+{{{
+> db.SondeDataContainer.find({"data.ph":"5.64")}).count()
+1226
+}}}
+
+The following example is the output of the first 3 documents from the same previous query using the limit() function.
+
+{{{
+> db.SondeDataContainer.find({"data.ph":"5.64"}).limit(3)
+{"_id" :  ObjectId( "d36f4007b7e7ac4a03c60000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "45.01" , "sp_condition" : "37.6" , "condition" : "145.8" , "resistence" : "159.77" , "salinitude" : "0.0" , "pressure" : "0.391" , "depth" : "0.46" , "ph" : "5.64" , "pH_mv" : "-62.1" , "odo_sat" : "89.7" , "odo_condition" : "59.34" , "turbidity" : "0.0" , "battery" : "9.4"}}
+{"_id" :  ObjectId( "d36f4007b7e7ac4a1fc80000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "46.71" , "sp_condition" : "60.8" , "condition" : "160.6" , "resistence" : "1399.4" , "salinitude" : "0.01" , "pressure" : "1.057" , "depth" : "2.485" , "ph" : "5.64" , "pH_mv" : "-16.3" , "odo_sat" : "58.8" , "odo_condition" : "19.29" , "turbidity" : "0.2" , "battery" : "9.2"}}
+{"_id" :  ObjectId( "d36f4007b8e7ac4a1ec90000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "69.99" , "sp_condition" : "39.0" , "condition" : "115.7" , "resistence" : "3490.92" , "salinitude" : "0.05" , "pressure" : "0.537" , "depth" : "0.544" , "ph" : "5.64" , "pH_mv" : "-73.8" , "odo_sat" : "81.4" , "odo_condition" : "2.44" , "turbidity" : "0.0" , "battery" : "3.1"}}
+> 
+}}}
+
+Other logs are located at http://code.google.com/p/netbeams/source/browse/#svn/branches/marcello/persistence/versions/v2/persistence/logs
+
+== Experiment Analysis ==
+
+ * Memory, Performance, How it scales, etc.
