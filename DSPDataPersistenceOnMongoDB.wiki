@@ -429,9 +429,9 @@ Other logs are located at http://code.google.com/p/netbeams/source/browse/#svn/b
 mongoDB has an export facility shell called mongoexport. It can export the data in JSON format or CSV. One may also write its own export tool in any of the languages such as Java, PHP, Python, Perl, Ruby, among others. A list of the existing drivers in different languages is provided at http://www.mongodb.org/display/DOCS/Drivers. The following command can be executed to have the exported version of the data in CSV (read the help output of the command for details).
 
 {{{
-mongoexport -d $DATABASE_NAME -c $COLLECTION_NAME --dbpath $DATA_DIR --csv -f "_id,sensor_ip_address,transaction_time,fact_time,
+mongoexport -d netbeams -c SondeDataContainer --dbpath ./data/ --csv -f "_id,sensor_ip_address,transaction_time,fact_time,
 data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,data.depth,data.ph,data.pH_mv,data.odo_sat,
-data.odo_condition,data.turbidity,data.battery" -o $MONGO_DATA_EXPORT_CSV
+data.odo_condition,data.turbidity,data.battery" -o sonde-data-exported.csv
 }}}
 
 The result of the export can be downloaded at http://netbeams.googlecode.com/files/experiment-1000000-data-exported-20090913-053538.csv.tar.gz. The first items of the list is shown below. Note that the columns were printed in the order provided in the export command. This feature was fixed after I found a bug as described at (http://groups.google.com/group/mongodb-user/browse_thread/thread/d7f1685d006ae4c7).
