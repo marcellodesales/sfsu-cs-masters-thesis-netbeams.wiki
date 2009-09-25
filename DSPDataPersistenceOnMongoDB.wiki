@@ -515,6 +515,20 @@ Content-Type: text/plain;charset=utf-8
 
 }}}
 
+Note that this format can be easily translated to the OPenDAP format used by the RTC's sensor network. An example of such data can be see accessing the RTC's website link http://sfbeams.sfsu.edu:8080/opendap/sfbeams/data_ctd/rtc_ctd2-floating/archive/2008-RTCCTDM2_qc_DIST/2008-RTCCTDM2_qc_DIST.dat.ascii? using the ASCII representation
+
+{{{
+Dataset: 2008-RTCCTDM2_qc_DIST.dat
+CTD_DIST_CSV.Month, CTD_DIST_CSV.Day, CTD_DIST_CSV.Year, CTD_DIST_CSV.Hour, CTD_DIST_CSV.Min, CTD_DIST_CSV.Sec, CTD_DIST_CSV.Water_Temp, 
+CTD_DIST_CSV.Cond, CTD_DIST_CSV.Pres, CTD_DIST_CSV.Skufa1, CTD_DIST_CSV.Skufa2, CTD_DIST_CSV.Xmis, CTD_DIST_CSV.PAR, CTD_DIST_CSV.Sal, 
+CTD_DIST_CSV.Sigma, CTD_DIST_CSV.InstSN
+1, 1, 2008, 0, 0, 31, 9.4281, 2.79835, 0.727, 1.6628, 0.4951, 7.0798, 0.8331, 25.2725, 19.4095, 4195
+1, 1, 2008, 0, 6, 31, 9.4053, 2.79205, 0.726, 1.5797, 0.4723, 7.3472, 0.5699, 25.226, 19.3765, 4195
+1, 1, 2008, 0, 12, 31, 9.3983, 2.79188, 0.725, 1.5886, 0.4672, 7.3773, 0.4411, 25.2291, 19.38, 4195
+1, 1, 2008, 0, 18, 31, 9.3865, 2.79317, 0.726, 1.5865, 0.4639, 7.4817, 0.3513, 25.2503, 19.3981, 4195
+1, 1, 2008, 0, 24, 31, 9.3812, 2.79453, 0.726, 1.5806, 0.4591, 7.5355, 0.3327, 25.2676, 19.4124, 4195
+}}}
+
 == Experiment Analysis ==
 
  * Memory, Performance, How it scales, etc.
