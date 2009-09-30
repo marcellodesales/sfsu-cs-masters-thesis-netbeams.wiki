@@ -515,7 +515,21 @@ Content-Type: text/plain;charset=utf-8
 
 }}}
 
-Note that this format can be easily translated to the OPenDAP format used by the RTC's sensor network. An example of such data can be see accessing the RTC's website link http://sfbeams.sfsu.edu:8080/opendap/sfbeams/data_ctd/rtc_ctd2-floating/archive/2008-RTCCTDM2_qc_DIST/2008-RTCCTDM2_qc_DIST.dat.ascii? using the ASCII representation
+Data visualisation tools for mongoDB is slowly being developed by open-source developers. The next picture shows the database "netbeams" and the collection "SondeDataContainer" being rendered by futon4mongodb, one of the open-source tools developed to visualise mongoDB data.
+
+<img width=1000 height=600 src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/mongodb/1-netbeams-mongodb-collections.png>
+
+By clicking on the collection name, the list of all the "documents" are displayed. Note that 1 million documents are displayed in the counter. The ID is displayed as the main key, while the list of keys of the value column is displayed. This should be changed in the next releases of futon4mongodb.
+
+<img width=1000 height=600 src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/mongodb/2-netbeams-mongodb-sondedata.png>
+
+To view a single document, just a click on one of the documents. The keys and values are displayed.
+
+<img width=1000 height=600 src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/mongodb/3-netbeams-mongodb-viewdata.png>
+
+=== Data format used by Biologists ===
+
+Note that this format can be easily translated to the OPenDAP format used by the RTC's sensor network. An example of such data can be see accessing the RTC's website link http://sfbeams.sfsu.edu:8080/opendap/sfbeams/data_ctd/rtc_ctd2-floating/archive/2008-RTCCTDM2_qc_DIST/2008-RTCCTDM2_qc_DIST.dat.ascii? using the ASCII representation. 
 
 {{{
 Dataset: 2008-RTCCTDM2_qc_DIST.dat
