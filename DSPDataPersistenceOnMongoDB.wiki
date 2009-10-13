@@ -1,4 +1,4 @@
-#labels persistence,mongodb
+#labels persistence,mongodb,Phase-Implementation,Phase-Design,Phase-Requirements,Phase-Deploy
 Description of the persistence model for the DSP Messages using a Document-Oriented System
 
 = Introduction =
@@ -7,38 +7,49 @@ This page describes the persistence model using a mongoDB, a document-oriented s
 
 = Persisting Generic Sensor Data into a Datastore =
 
-Sensor networks are commonly used in the scientific community, serving as tools to monitor the state of the environment. How can an entire city be evacuated when a volcano is starting to erupt? [http://esto.nasa.gov/info_technologies_SensorWeb.html NASA] uses sensors to collect data from specific volcanoes around the world that has given properties, informing researchers about their internal activity and behavior. What about a collection of under-water sensors collecting data about not only temperature, but also the salinity and pH of each of their positions? 
+Sensor networks are commonly used in the scientific community, serving as tools to monitor the state of the environment. [http://esto.nasa.gov/info_technologies_SensorWeb.html NASA SensorWeb] uses sensors to collect data from specific volcanoes around the world that has given properties, informing researchers about volcanoes activity and behavior around the world.  
 
 No matter how data is collected, sensors collaborating in a network will produce meaningful data for the users based on environment conditions. In this way, sampling data can be collected during a week, a month, or any specific period of time in order draw analysis results about the state of the environment in different moments. 
 
-When it comes to the data representation, however, each sensor's Architect/Engineer had previously come up with his/her own *Metadata* to describe the sensor's properties. For example, the car's temperature and the water's salinity and temperature are different properties applied to the car and water, respectively. In this way, sensors may contain several dozens or even hundreds of different properties, which can semantically identify data for different objects. Finally, what if an existing sensor network is added a newly invented sensor with different properties or value types? Considering the "dynamic sensor network" of today's world, here's a list of properties that can drive the architecture of new solutions:
+When it comes to the data representation, however, each sensor's Architect/Engineer had previously come up with his/her own *Metadata* to describe the sensor's properties. For example, the car's temperature and the water's salinity and temperature are different properties applied to the car and water, respectively. Therefore, sensors may contain several dozens or even hundreds of different properties, which can semantically identify data for different objects. Additionally, time is an important variable that must also be collected when collecting data from sensor networks, and in this case, Time Series studies ways to track these points in time. 
 
- * As new sensors can join a dynamic sensor network, the model might accommodate a completely different list of properties when compared to the existing ones from the  already existing sensors in the network;
- * The model can closely relate to the relational model and yet just have properties described as key-value pairs, since the "sensed-collected" data are mostly in the key-value pair format;
+Considering that sensors can join a dynamic sensor network, the data model chosen might accommodate a completely different list of properties. The model can closely relate to the relational model and yet just have properties described as key-value pairs. Furthermore, scalability plays an important role when choosing a persistence technology, specially in the area of sensor networks, where the number of sensors can grow at any time.
 
 == Choosing a Data Model for Sensor Networks ==
 
-One may think what is a good design decision to model the data in such dynamic environment. Based on the properties described in the previous section, it's an important time to have find alternatives to the Relational Model, which has been the choice in different types of projects when it comes to persisting data in a persistent storage. The article [http://www.readwriteweb.com/enterprise/2009/02/is-the-relational-database-doomed.php Is The Relational Database Dommed?] details the difficulties the Relational Database Systems (RDBS) and its ACID properties have to keep up with the constant model changes in a dynamic environment, arguing that RDBS is more suitable for environments whose types are well-known and don't constantly change. On the other hand, it presents the concepts of the Key-Value Pair (KVP) model, which simply offers a hash-like structure to describe the entities as a key-value pairs. 
+One may think what is a good design decision to model the data in such dynamic environment. Based on the properties described in the previous section, it's an important time to have find alternatives to the Relational Model, which has been the choice in different types of projects when it comes to persisting data in a persistent storage. The article [http://www.readwriteweb.com/enterprise/2009/02/is-the-relational-database-doomed.php Is The Relational Database Dommed?] details the difficulties the Relational Data Model has to keep up with the constant schema changes faced on dynamic environments such as dynamic web sites, since the author argued that RDBS is more suitable for environments whose types are well-known and don't constantly change. For this reason, the authors presented the concepts of the Key-Value Pair (KVP) model, which considers a simple hash-like structure to describe the entities of a system using the notion of a set of key-value pairs to describe a given entity. 
 
-Considering that sensors are only based on properties and relating values, the KVP model may address the problem of data model. However, in addition to the KVP model, the blog entry "[http://blog.mongodb.org/post/142940558/what-is-the-right-data-model What is the right data model?]" describes not only the KVP model, but also the Tabular and the Document-Oriented Models. The former is described as an infinite table that hold infinity objects as implemented by Google's Big Table algorithm, while the latter describes a model in between the Relational and the Tabular, which gives the best properties of relating entities through its properties and yet using a KVP notation. In addition, it's important to note that the notation used is based on the format [http://www.json.org/ JSON], which has become a fairly simple format for data exchange in dynamic environments. Here are other points to note on Document-Oriented model:
+Taking into account that sensors are only based on properties and their relating values, the KVP model, I considered KVP an option to address the problem of the dynamic type of environments of sensor networks. However, in addition to the KVP model, the blog entry "[http://blog.mongodb.org/post/142940558/what-is-the-right-data-model What is the right data model?]" describes not only the KVP model, but also the Tabular and the Document-Oriented Models. The former is described as an infinite table that hold infinity objects as implemented by Google's Big Table, while the latter describes a model in between the Relational and the Tabular, which gives the best properties of relating entities through its properties and yet using a KVP notation.
 
- * Schema-less oriented: JSON documents may be added into the collections as they are come; When compared to the XML format, they can be through as a not so verbose mode (no junk data its tags repetition);
- * Format is close to Programming Language, decreasing the "data plumb" steps to transfer data from the database to the application layer;
- * 
+In general, a persistence storage system that can easily accept new data types without re-engineering the current schemas is what I wanted to find. However, trade-offs are considered to these types of approaches. KVP data model suggests the repetition of data, and in this case, the size of disk space used is larger then usual. Although this can represent a draw back, it has been shown that better and faster data retrieval algorithms pay off in the end, what is the case of the MapReduce. Furthermore, since disk space is considered commodity, scaling data storage with more machines in the format of a grid computing or cluster is cheaper than buying very expensive servers. Therefore, I was looking for a system that provides alternatives of System Replication or Database Partitioning, also referred to as Database Sharding. 
 
 == mongoDB Data Store ==
 
-Given that Document-Oriented Model makes a good candidate persist sensors' properties and the recently enumerated list technologies in the previous article [DSPDataPersistence], the open-source project called mongoDB was chosen for the evaluation on our case study, the netBEAMS DSP Platform.
+Given that Document-Oriented Model makes a good candidate persist sensors' properties and the recently enumerated list technologies in the previous article [DSPDataPersistence], the open-source project called [http://www.mongodb.org mongoDB] was chosen for the evaluation on our case study, the netBEAMS DSP Platform.
 
-mongoDB supports storage based on collections of data, stored using the JSON style of data, including dynamic queries and indexing support. As it's stated in their web site, mongoDB "bridges the gap between key/value stores (which are fast and highly scalable) and traditional RDBMS systems (which are deep in functionality)".
+mongoDB supports storage based on collections of data, stored using BSON, a binary representation the [http://www.json.org JSON] data representation format, including dynamic queries and indexing support. As it's stated in their web site, mongoDB "bridges the gap between key/value stores (which are fast and highly scalable) and traditional RDBMS systems (which are deep in functionality)".
 
- * mongoDB is written in C++, and therefore, can be ported in any platform, as well as offering a good range of API drivers written in different languages such as Java, Python, Perl;
+ * mongoDB supports the notion of KVP;
+ * mongoDB is written in C++, and therefore, can is available in any major platform, as well as offers a broad range of API drivers written in different languages such as Java, Python, Perl and Ruby;
  * mongoDB is open-source, with good community support and availability through mailing lists, freenode IRC channel, and commercial support through 10gen company;
- * mongoDB has support to distributed systems properties such as Master-Slave replication, and features like Database Shards (horizontal scalability of the collections).
+ * mongoDB has support to distributed systems properties such as Master-Slave replication, and features like Database Shards with auto-sharding based on shard keys.
+
+The rest of this documentation shows the experiments that were used with mongoDB, providing a data-centric persistence layer for NetBEAMS.
 
 = Experiment: Saving 1 Million Objects into mongoDB = 
 
-Considering how much dynamic sensors can scale in size, I have designed an experiment that generates 1 million Sonde Data Types to be saved in a mongoDB server. The goal of the experiment is to use a single node as the single point of persistence without any replication mechanism at this time just to evaluate the persistence capabilities on a sensor network environment.
+Considering how much dynamic sensors can scale in size, I have designed an experiment that generates 1 million random Sonde Data Types to be saved in a mongoDB server. The Sonde Data Type is a POJO representation of the [https://www.ysi.com/portal/page/portal/YSI_Environmental/Products/Product_Family?prodFamID=SYS_DATA YSI Data Acquisition], and the goal of the experiment is to transfer the transient instances into the mongoDB server using a single host or a sharded distributed list of servers, verifying if the way scientists describe the data influence on the performance of the database system. In summary, the experiments will analyze the following:
+
+ * Scenarios for the evaluation:
+  * Single Server X Sharded Cluster Server
+   * Full Key names X Shorter Key names 
+
+Both scenarios will be evaluated to answer the following questions
+
+ * File system size consumed by the produced data;
+ * Data size reported by the database system;
+ * How fast the system can count of the number of documents;
+ * How fast the system can count a set of documents from a result of a query;
 
 == Case Study Requirements ==
 
@@ -46,7 +57,7 @@ Our case study is based on the [http://www.netbeams.org NetBEAMS] sensor network
 
  * 5 YSI sonde in operation in the San Francisco Bay; 
  * Each YSI sonde produces 130 Bytes of data each time they are read;
- * The read frequency rate ranges from 1, 6 or 15 minutes, depending on Software;
+ * The read frequency rate ranges from 1, 6 or 15 minutes, depending on software used by the lab and sensor;
 
 The connection between the netBEAMS DSP and the YSI sonde is done through an RS-232 connection (Serial) through the DSP OSGi bundle that will "produce" data to the sensor network. The following snapshot is an example of the 130 bytes of data transferred from the YSI data stream:
 
@@ -54,24 +65,63 @@ The connection between the netBEAMS DSP and the YSI sonde is done through an RS-
 "  21.20    193    179 5588.40   0.09   0.084   0.059  7.98   -79.6   99.5   8.83     0.4     8.7"
 }}}
 
-In summary, we are dealing with the following data load:
+=== NetBEAMS and the Data Sensor Platform (DSP) ===
 
- * Considering all YSI sondes sampling every minute:
-  * 
+This experiment targets the transport of the data described above to a database system, here called persistence storage system, by using the NetBEAMS's DSP Platform. The DSP Platform is based on [http://www.osgi.org OSGi], where each of its components are instances of an OSGi Bundle. 
 
-AS the YSI sonde documentation describes each of these values and data format, the data stream is mapped into a Java POJO, and then to an instance of the XML element "Abstract Message Content" to be transferred through the wire via HTTP. As a result, more data have been added into the initial 130 bytes of data as shown in the picture below:
+{{{
+       DSP Component  <:|------ DSP Component Activator ------|> OSGi Bundle
+}}}                
+                   
+As a DSP Component Activator takes advantage of the basic specifications of the OSGI bundle infrastructure, it inherits the life cycle stages and properties. The following image summarizes the life cycle of a DSP Component Activator, which is responsible for initializing and terminating the DSP Component.
+
+http://weblogs.java.net/blog/ss141213/examples/hybridapp1/OSGiBundleStateDiagram.jpg
+
+Whenever the DSP Component Activator is on the initialized mode, the DSP Component can be initialized by using initial configuration parameters provided by who configures the DSP. Similarly, when the DSP Component Activator is terminated, the DSP Component must be stopped. In this way, when the DSP Component is initialized, it start all the needed resources and be active in the system until its function is required. The only responsibility of the DSP Component is to implement the "contract": being a Data Producer (DP) or Data Consumer (DC). In this way, the "contract" is defined by the following Interface methods:
+
+ * *sendMessage()*: if the component is a DP, it can send data by wrapping up the data in Message unit to be sent to the DSP;
+ * *deliverMessage()*: if the component is a DC, it can receive data by unwrapping the data contained in a Message unit that was sent to the DSP.
+
+The DSP Platform will route the message, inside of the message, to DSP Components that need to receive the message. Details will be added into the Data Delivery section.
+
+=== Data Representation ===
+
+As the YSI sonde documentation describes each of these values and data format, the data stream is mapped into a Java POJO called SondeDataType, which is marshalled into an XML instance of the XML Schema "Abstract Message Content". In addition to the regular data from the sensor, note it contains properties about time. As a result, more data have been added into the initial 130 bytes of data as shown in the picture below:
 
 http://netbeams.googlecode.com/svn/trunk/docs/diagrams/2009-03/dsp-message-body-ysi.png
 
-In the current implementation, the DSP Framework is responsible to "bundle" each of the collected sampling data in the format of a Abstract Message Content into the body of a DSP Message for transmission. In addition to that, notice in the diagram below that the DSP Message contains an element called "Body", where the Message Content Type instances are carried on during transmission.
+In the current implementation, the DSP Framework is responsible to wrap up each of the collected sampling data to be added into the the body of a DSP Message for transmission. Other information regarding the DSP component producer and consumer are added into the header of the DSP Message. The following image shows the XML Schema of the DSP Message, with the additional fields that identifies the message, among others.
 
 http://netbeams.googlecode.com/svn/trunk/docs/diagrams/2009-03/dsp-message.png
 
-Whenever a DSP bundle producer is ready to transmit messages, they are bundled into a DSP Messages Container, which contains information about the collection being transmitted. The following image is the XML Schema representation of the DSP container.
+Whenever a DSP bundle producer is ready to transmit messages, it bundles the DSP Message into an instance of a DSP Messages Container, which contains information about the collection of messages being transmitted with its own identification. The following image is the XML Schema representation of the DSP Messages Container, showing its attributes. Note from both the previous and the next image has data about the point in time, the creation time of the message and the time information of the data, as they were added as part of the time series definition for the collected data.
 
 http://netbeams.googlecode.com/svn/trunk/docs/diagrams/2009-03/dsp-messages-container.png
 
-As mentioned before, the data "travels" from the sensors to the DSP platform using the serial port, and then converted to in-memory Java POJOs upon wire transmission using the HTTP protocol. Here's an example of the transmitted data collected from a sensor located at the host ip 192.168.0.103 to be transmitted to the host 192.168.0.106. Note that the body of the DSP message contains a YSI data type instance enclosed. 
+=== Data Delivery ===
+
+In general, when a DSP Component finishes preparing the DSP Messages Container, it contacts the DSP Broker to send the DSP Message. At this point, the DSP Broker acquires the a list of possible DSP Components that are expected to consume the DSP Message in the current DSP by the assistance of the DSP Matcher. In this way, the DSP Matcher can be seen as a function that takes a DSP Message as an input and returns a list of DSP consumers. 
+
+{{{
+DSP Components Consumers ( DSP Message ) := Verify the DSP Message's Header + Verify the matcher rules (which contains the list of consumers) 
+}}}
+
+However, the selection is done by analyzing the matching rules against the specifications of the DSP Message header's properties, and upon receiving all the matching rules, the DSP Broker selects a set of unique DSP components to receive a *copy of the DSP Message* object in two different ways:
+
+ * *In-memory local message delivery*: if the receiving DSP Component is located in the current local host, a deep copy of the instance of the DSP message is delivered;
+  * IP Addresses are correctly resolved by using the Ethernet card in the device: localhost, 127.0.0.1, or the same IP Address for Producer and Receiver resolves into a local device.   
+ * *Serialized remote message delivery*: if the receiving DSP Component is located in a foreign/remote host, the message is serialized in a format defined by the transport protocol chosen the DSP Component responsible for the transport. The following section describes the existing DSP Data Transport component.
+  * IP Address from the Producer and Consumer are different, and are not resolved to be in the same host.
+
+==== Remote Data Transport and Delivery ====
+
+The DSP Platform promotes the data transport by using specialized DSP Components that are capable of marshalling and unmarshalling POJO objects into XML and POJO, and vice-versa. In order to transport the DSP Messages, a pair of symmetric DSP Components were developed to use the HTTP protocol to transport the serialized version of the DSP Messages. 
+ 
+ * *DSP Wire Transport Client*: responsible for marshalling a DSP Messages Container in XML, and making an HTTP POST Request to the service provided by the Server component;
+ * *DSP Wire Transport Server*: this component exposes a Web Server providing an HTTP POST service, which is used as a gateway to receive marshallized DSP Messages transmitted in XML. Upon receiving the XML instance, the component is responsible for unmarshalling the DSP Messages Container and its set of DSP Messages into a POJO instances.
+
+Here's an example of transmitted YSI data from the host ip 192.168.0.103 to be transmitted to the host 192.168.0.106 using the DSP Wire Transport Client component. Note that the body of the DSP Messages Container contains a Sonde Data Container, which represents a set of Sonde Data Type enclosed. This example only contains one single Measure Message, the type of DSP Message used for measurements. 
+
 {{{
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <MessagesContainer uudi="24929c29-60ee-4d17-af08-64d9446277ef"
@@ -119,6 +169,10 @@ As mentioned before, the data "travels" from the sensors to the DSP platform usi
         </MeasureMessage>
 </MessagesContainer>
 }}}
+
+When the counterpart DSP Wire Transport Server receives the Messages Container instance, it unmarshalls the DSP Messages back to a POJO, and sends it to the DSP Broker to make its normal delivery. As previously explained, the DSP Broker may decide to deliver the DSP Message or drop it, depending on the DSP Matcher rules specification.
+
+=== DSP Data Persistence Component ===
 
  * How the data is enclosed into a PersistentMessageUnit
 
