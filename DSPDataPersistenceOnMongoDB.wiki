@@ -40,16 +40,20 @@ The rest of this documentation shows the experiments that were used with mongoDB
 
 Considering how much dynamic sensors can scale in size, I have designed an experiment that generates 1 million random Sonde Data Types to be saved in a mongoDB server. The Sonde Data Type is a POJO representation of the [https://www.ysi.com/portal/page/portal/YSI_Environmental/Products/Product_Family?prodFamID=SYS_DATA YSI Data Acquisition], and the goal of the experiment is to transfer the transient instances into the mongoDB server using a single host or a sharded distributed list of servers, verifying if the way scientists describe the data influence on the performance of the database system. In summary, the experiments will analyze the following:
 
- * Scenarios for the evaluation:
+ * Operational evaluation:
   * Single Server X Sharded Cluster Server
    * Full Key names X Shorter Key names 
+ * Questions asked: 
+  * File system size consumed by the produced data;
+  * Data size reported by the database system;
+  * How fast the system can count of the number of documents;
+  * How fast the system can count a set of documents from a result of a query;
 
-Both scenarios will be evaluated to answer the following questions
+As for the use cases evaluation, the following experiments will be performed:
 
- * File system size consumed by the produced data;
- * Data size reported by the database system;
- * How fast the system can count of the number of documents;
- * How fast the system can count a set of documents from a result of a query;
+ * Use Cases Evaluation
+  * Find the temperature set for a given position between a start and end dates;
+  * Count the number of data collected by a type of sensor in the month of Dec 2000;
 
 == Case Study Requirements ==
 
@@ -59,15 +63,53 @@ Our case study is based on the [http://www.netbeams.org NetBEAMS] sensor network
  * Each YSI sonde produces 130 Bytes of data each time they are read;
  * The read frequency rate ranges from 1, 6 or 15 minutes, depending on software used by the lab and sensor;
 
-The connection between the netBEAMS DSP and the YSI sonde is done through an RS-232 connection (Serial) through the DSP OSGi bundle that will "produce" data to the sensor network. The following snapshot is an example of the 130 bytes of data transferred from the YSI data stream:
+The connection between the netBEAMS DSP and the YSI sonde is done through an RS-232 connection (Serial) through the DSP OSGi bundle that will "produce" data to the sensor network. The following snapshot is an example of the 52 bytes of data (13 * 4 Bytes for the type FLOAT on the Java Virtual Machine-JVM) transferred from the YSI data stream:
 
 {{{
 "  21.20    193    179 5588.40   0.09   0.084   0.059  7.98   -79.6   99.5   8.83     0.4     8.7"
 }}}
 
+The size of the data in memory as estimated for the number of YSIs reported: 
+
+ * At the rate of 1 minute:
+
+|| Number of YSI || 1 Hour || 1 Day || 1 Week || 1 Month || 1 Year ||
+|| 1 || 3.04 KB || 73.125 KB || 511.875 KB || 1.99 MB || 23.99 MB ||
+|| 5 || 15.23 KB || 365.625 KB || 2.5 MB || 9.997 MB || 119.97 MB ||
+
+ * At the rate of 6 minutes:
+
+|| Number of YSI || 1 Hour || 1 Day || 1 Week || 1 Month || 1 Year ||
+|| 1 || 0.5 KB || 12.18 KB || 85.3125 KB || 341.25 KB || 3.99 MB ||
+|| 5 || 2.54 KB || 60.93 KB || 426.56 KB || 1.67 MB || 19.99 MB ||
+
+ * At the rate of 15 minutes:
+
+|| Number of YSI || 1 Hour || 1 Day || 1 Week || 1 Month || 1 Year ||
+|| 1 || 0.2 KB || 4.875 KB || 34.125 KB || 136.5 KB || 1.6 MB ||
+|| 5 || 1.0 KB || 24.375 KB || 170.625 KB || 682.5 KB || 7.99 MB ||
+
 === NetBEAMS and the Data Sensor Platform (DSP) ===
 
-This experiment targets the transport of the data described above to a database system, here called persistence storage system, by using the NetBEAMS's DSP Platform. The DSP Platform is based on [http://www.osgi.org OSGi], where each of its components are instances of an OSGi Bundle. 
+This experiment targets the transport of the data described above to a database system, here called persistence storage system, by using the NetBEAMS's DSP Platform. The DSP Platform is built on top of [http://www.osgi.org OSGi], taking advantage of the modular capabilities of its plug-and-play OSGi bundle infrastructure. In this way, the DSP Platform and each of its DSP Components are extensions of the OSGi bundles. The following diagrams depicts the [http://sfelix.gforge.inria.fr/osgi-security/osgi.html OSGi platform]:
+
+http://tuscany.apache.org/osgi-aware-programming-in-tuscany.data/osgi_3rd_party_dependencies.JPG
+
+http://sfelix.gforge.inria.fr/osgi-security/images/osgi/osgi_platform.png
+
+http://www.eclipse.org/e4/resources/images/js-framework.png
+
+http://sfelix.gforge.inria.fr/osgi-security/images/osgi/osgi_bundle.png
+
+http://sfelix.gforge.inria.fr/osgi-security/images/osgi/osgi_interoperability.png 
+
+http://www.onlybalance.pe.kr/xe/files/attach/images/48/283/layering-osgi.png
+
+http://www.eclipse.org/e4/resources/images/simple-service-model.png
+
+http://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Osgi.svg/745px-Osgi.svg.png
+
+http://proactive.inria.fr/release-doc/pa/multiple_html/osgi_files/proactive_bundle.jpg
 
 {{{
        DSP Component  <:|------ DSP Component Activator ------|> OSGi Bundle
