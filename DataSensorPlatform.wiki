@@ -94,7 +94,7 @@ In general, the DSP Platform is an extension of the OSGi Platform, as it can be 
 
 As shown in the previous section, a DSP Message is the main unit of communication among DSP Components. In general, a DSP Message can be seen as an abstraction of an envelop containing the sections: a header and a body. The former is used for identification and routing purposes, while the latter is used to carry the payload of the message, that is, the collected data from a sensor. The following Figure depicts the abstraction of a DSP Message and its main components.
 
-||<img align=center src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/marcello-dissertation/diagrams/DSP-Message-Representation2.png>||
+||<img align=center src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/marcello-dissertation/diagrams/DSP-Message-Broker-Abstraction.png>||
 ||_*An Abstraction of a DSP Message and its components*||
 
  * *Header* is composed by 2 blocks that identify the data producer and consumer of the message, as well as the time of creation, UUID, etc. It is an important piece of information for the data delivery and routing purposes;
