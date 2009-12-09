@@ -208,8 +208,14 @@ After the message arrives in the DSPWireTransportClient, the message is maintain
 While the DSPWireTransportClient makes an HTTP Request with the DSP Message,
 the DSPWireTransportServer's servlet receives the request. It first deserializes the MessagesContainer and delivers each of its messages to the DSP Broker. At this point, the server verifies if there are messages in the outbound queue that are addressed for the host that requested the messages delivery. By using a technique called piggybacking, the server adds to the HTTP Response a serialized version of the MessagesContainer with any DSP Messages. In addition to any DSP Message, the server prepares and sends acknowledgement messages back to the requesting host to the host.
 
-
 ||<img align=center src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/marcello-dissertation/diagrams/From-DSPWireTransport-Server-To-DSP-Broker.png>||
 ||_*The UML Sequence diagram describing the DSP Message delivery on the server-side and the response*||
 
 The gate "From DSP WireTransport Server to Broker Gate" defines the actual delivery of the DSP Message to the DSP Broker. As this section is a tutorial about the DSP Platform, the remaining steps will be explained on Section 3, while showing the design and implementation of the component DSP Data Persistence.
+
+== Starting the DSP Platform ==
+
+Once the DSP Platform automatically installs all the components described by the configuration descriptor, the container verifies the dependencies and starts each of the DSP components of Figure \ref{fig:knopflerfish-execution}, the OSGi Framework container Knopflerfish \cite{knopflerfish}.
+
+||<img align=center src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/marcello-dissertation/diagrams/knopflerfish-execution.eps>||
+||_*The execution of the Knopflerfish Container*||
