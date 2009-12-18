@@ -1,11 +1,9 @@
-#summary External references to the OSGi Framework.
-#labels osgi,Phase-Support
 
-== References to OSGi documentation ==
+## References to OSGi documentation 
 
  * [http://www.osgi.org/Specifications/HomePage OSGi Specification]
 
-== Presentations == 
+## Presentations == 
 
 These are the suggested set of presentations that gives a basic understanding on OSGi. Background in the Java programming language and its jargon in a technical/working level.
 
@@ -24,7 +22,7 @@ Other applications
  * http://www.infoq.com/articles/osgi-futures
  * http://www.infoq.com/interviews/johnson-spring-osgi-tomcat
 
-== Frameworks == 
+## Frameworks == 
 
 Set of frameworks being used and interesting ones for research
 
@@ -32,7 +30,7 @@ Set of frameworks being used and interesting ones for research
  * [http://www.eclipse.org/equinox/ Eclipse Equinox]
  * [http://felix.apache.org/site/getting-started.html Apache Felix]
 
-== Tutorials and technical exercises == 
+## Tutorials and technical exercises == 
 
 A starting point to technical exercises to get familiarized with the specification and programming style.
 
@@ -45,7 +43,7 @@ A starting point to technical exercises to get familiarized with the specificati
  * [http://www.springframework.org/osgi/demos Spring Dynamics Module] Step-by-step demo using the Spring Framework.
  * [http://felix.apache.org/site/tutorials-examples-and-presentations.html Apache Felix tutorials and presentations]
 
-== OSGi System Architecture - Design-Patterns ==
+## OSGi System Architecture - Design-Patterns 
 
 A collection of recommended patterns we should follow when developing in OSGi.  
 

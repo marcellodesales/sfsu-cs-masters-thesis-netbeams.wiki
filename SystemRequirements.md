@@ -1,7 +1,5 @@
-#summary System's requirements
-#labels Phase-Requirements
 
-== Seabird System Data Flow ==
+## Seabird System Data Flow 
 
 The document below details the flow of data from the Seabird to the server running the Matlab processes. 
 

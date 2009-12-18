@@ -1,11 +1,10 @@
-#labels persistence,mongodb,Phase-Implementation,Phase-Design,Phase-Requirements,Phase-Deploy
 Description of the persistence model for the DSP Messages using a Document-Oriented System
 
-= Introduction =
+# Introduction 
 
 This page describes the persistence model using a mongoDB, a document-oriented system based on the best features from a KVP and a RDBS databases. Although this document will cover a new architecture chosen during the technology research, it will reference the first version of the DSPDataPersistence as needed to avoid repeating information. Last, but not least, this document will be guided by the comments regarding revisions r584 and r585.
 
-= Persisting Generic Sensor Data into a Datastore =
+# Persisting Generic Sensor Data into a Datastore 
 
 Sensor networks are commonly used in the scientific community, serving as tools to monitor the state of the environment. [http://esto.nasa.gov/info_technologies_SensorWeb.html NASA SensorWeb] uses sensors to collect data from specific volcanoes around the world that has given properties, informing researchers about volcanoes activity and behavior around the world.  
 
@@ -15,7 +14,7 @@ When it comes to the data representation, however, each sensor's Architect/Engin
 
 Considering that sensors can join a dynamic sensor network, the data model chosen might accommodate a completely different list of properties. The model can closely relate to the relational model and yet just have properties described as key-value pairs. Furthermore, scalability plays an important role when choosing a persistence technology, specially in the area of sensor networks, where the number of sensors can grow at any time.
 
-== Choosing a Data Model for Sensor Networks ==
+## Choosing a Data Model for Sensor Networks 
 
 One may think what is a good design decision to model the data in such dynamic environment. Based on the properties described in the previous section, it's an important time to have find alternatives to the Relational Model, which has been the choice in different types of projects when it comes to persisting data in a persistent storage. The article [http://www.readwriteweb.com/enterprise/2009/02/is-the-relational-database-doomed.php Is The Relational Database Dommed?] details the difficulties the Relational Data Model has to keep up with the constant schema changes faced on dynamic environments such as dynamic web sites, since the author argued that RDBS is more suitable for environments whose types are well-known and don't constantly change. For this reason, the authors presented the concepts of the Key-Value Pair (KVP) model, which considers a simple hash-like structure to describe the entities of a system using the notion of a set of key-value pairs to describe a given entity. 
 
@@ -23,7 +22,7 @@ Taking into account that sensors are only based on properties and their relating
 
 In general, a persistence storage system that can easily accept new data types without re-engineering the current schemas is what I wanted to find. However, trade-offs are considered to these types of approaches. KVP data model suggests the repetition of data, and in this case, the size of disk space used is larger then usual. Although this can represent a draw back, it has been shown that better and faster data retrieval algorithms pay off in the end, what is the case of the MapReduce. Furthermore, since disk space is considered commodity, scaling data storage with more machines in the format of a grid computing or cluster is cheaper than buying very expensive servers. Therefore, I was looking for a system that provides alternatives of System Replication or Database Partitioning, also referred to as Database Sharding. 
 
-== mongoDB Data Store ==
+## mongoDB Data Store 
 
 Given that Document-Oriented Model makes a good candidate persist sensors' properties and the recently enumerated list technologies in the previous article [DSPDataPersistence], the open-source project called [http://www.mongodb.org mongoDB] was chosen for the evaluation on our case study, the netBEAMS DSP Platform.
 
@@ -36,7 +35,7 @@ mongoDB supports storage based on collections of data, stored using BSON, a bina
 
 The rest of this documentation shows the experiments that were used with mongoDB, providing a data-centric persistence layer for NetBEAMS.
 
-= Experiment: Saving 1 Million Objects into mongoDB = 
+# Experiment: Saving 1 Million Objects into mongoDB = 
 
 Considering how much dynamic sensors can scale in size, I have designed an experiment that generates 1 million random Sonde Data Types to be saved in a mongoDB server. The Sonde Data Type is a POJO representation of the [https://www.ysi.com/portal/page/portal/YSI_Environmental/Products/Product_Family?prodFamID=SYS_DATA YSI Data Acquisition], and the goal of the experiment is to transfer the transient instances into the mongoDB server using a single host or a sharded distributed list of servers, verifying if the way scientists describe the data influence on the performance of the database system. In summary, the experiments will analyze the following:
 
@@ -55,7 +54,7 @@ As for the use cases evaluation, the following experiments will be performed:
   * Find the temperature set for a given position between a start and end dates;
   * Count the number of data collected by a type of sensor in the month of Dec 2000;
 
-== Case Study Requirements ==
+## Case Study Requirements 
 
 Our case study is based on the [http://www.netbeams.org NetBEAMS], a collaboration project between the department of Computer Science at San Francisco State University and the Romberg Tiburon Center (RTC) that assists the San Francisco Bay Environmental Assessment and Monitoring Station (SF-BEAMS) project. The RTC focuses its research on complex marine and estuarine environments and uses environmental sensors for its research. Its sensor network is located offshore of the RTC pier *[http://sfbeams.sfsu.edu/image/cam_image.jpg (SEE LIVE! cam)]*.
 
@@ -71,9 +70,9 @@ In May 2009, the infrastructure setup for the YSI sondes were defined as follows
 
 In order to extract the measurements data, the YSI sonde provides a RS-232 serial connection that can be used to connect a computer. The following snapshot is an example of the 52 bytes of data (13x4 Bytes) transferred from the YSI data stream:
 
-{{{
+```
 "21.20    193    179 5588.40   0.09   0.084   0.059  7.98   -79.6   99.5   8.83     0.4     8.7"
-}}}
+```
 
 The size of the data in memory as estimated for the number of YSIs reported:
 
@@ -97,7 +96,7 @@ The size of the data in memory as estimated for the number of YSIs reported:
 
 The following section describes the NetBEAMS infrastructure, developed to program and interrogate the Sf-Beams sensor network without requiring human intervention.
 
-== NetBEAMS Infrastructure ==
+## NetBEAMS Infrastructure 
 
 The NetBEAMS infrastructure is set on top of the existing one from the SF-BEAMS. The following image summarizes this joint infrastructure:
 
@@ -118,7 +117,7 @@ The main components of such system can be summarized as follows:
  * *[http://www.osgi.org OSGi Framework]*: it uses the Knopflerfish implementation of the OSGi 4.1 specification. More details in the following sections.
  * *DSP Platform and other Bundles*: The plug-and-play DSP Components are based on the OSGi bundles capabilities, which can reuse services registered in the OSGi framework.
 
-=== OSGi - The Foundation for the Data Sensor Platform ===
+### OSGi - The Foundation for the Data Sensor Platform 
 
 Since Each NetBEAMS component is managed by an OSGi component and its infrastructure, this section describes the basic functionality of the OSGi platform.
 
@@ -156,13 +155,13 @@ In summary, the OSGi Platform is the main foundation of the system, built using 
 
 http://www.onlybalance.pe.kr/xe/files/attach/images/48/283/layering-osgi.png
 
-=== NetBEAMS and the Data Sensor Platform (DSP) ===
+### NetBEAMS and the Data Sensor Platform (DSP) 
 
 This experiment targets the transport of the data described above to a database system, here called persistence storage system, by using the NetBEAMS's DSP Platform. The DSP Platform is built on top of [http://www.osgi.org OSGi], taking advantage of the modular capabilities of its plug-and-play OSGi bundle infrastructure. In this way, the DSP Platform and each of its DSP Components are extensions of the OSGi bundles. The following diagrams depicts the [http://sfelix.gforge.inria.fr/osgi-security/osgi.html OSGi platform]:
 
-{{{
+```
        DSP Component  <:|------ DSP Component Activator ------|> OSGi Bundle
-}}}                
+```                
                    
 As a DSP Component Activator takes advantage of the basic specifications of the OSGI bundle infrastructure, it inherits the life cycle stages and properties. The following image summarizes the life cycle of a DSP Component Activator, which is responsible for initializing and terminating the DSP Component.
 
@@ -173,7 +172,7 @@ Whenever the DSP Component Activator is on the initialized mode, the DSP Compone
 
 The DSP Platform will route the message, inside of the message, to DSP Components that need to receive the message. Details will be added into the Data Delivery section.
 
-=== Data Representation ===
+### Data Representation 
 
 As the YSI sonde documentation describes each of these values and data format, the data stream is mapped into a Java POJO called SondeDataType, which is marshalled into an XML instance of the XML Schema "Abstract Message Content". In addition to the regular data from the sensor, note it contains properties about time. As a result, more data have been added into the initial 130 bytes of data as shown in the picture below:
 
@@ -192,13 +191,13 @@ As highlighted in the diagram, there are several types of DSP Messages used for 
 
 Whenever a DSP component is ready to transmit messages, it wraps up the set of DSP Messages into an instance of a DSP Messages Container, which contains information about the collection of messages being transmitted with its own identification. In this fashion, the DSP Messages Container is the main communication unit between 2 different DSP Components. 
 
-=== Data Delivery ===
+### Data Delivery 
 
 In general, when a DSP Component finishes preparing the DSP Messages Container, it contacts the DSP Broker to send the DSP Message. At this point, the DSP Broker acquires the a list of possible DSP Components that are expected to consume the DSP Message in the current DSP by the assistance of the DSP Matcher. In this way, the DSP Matcher can be seen as a function that takes a DSP Message as an input and returns a list of DSP consumers. 
 
-{{{
+```
 DSP Components Consumers ( DSP Message ) := Verify the DSP Message's Header + Verify the matcher rules (which contains the list of consumers) 
-}}}
+```
 
 However, the selection is done by analyzing the matching rules against the specifications of the DSP Message header's properties, and upon receiving all the matching rules, the DSP Broker selects a set of unique DSP components to receive a *copy of the DSP Message* object in two different ways:
 
@@ -207,7 +206,7 @@ However, the selection is done by analyzing the matching rules against the speci
  * *Serialized remote message delivery*: if the receiving DSP Component is located in a foreign/remote host, the message is serialized in a format defined by the transport protocol chosen the DSP Component responsible for the transport. The following section describes the existing DSP Data Transport component.
   * IP Address from the Producer and Consumer are different, and are not resolved to be in the same host.
 
-==== Remote Data Transport and Delivery ====
+#### Remote Data Transport and Delivery 
 
 The DSP Platform promotes the data transport by using specialized DSP Components that are capable of marshalling and unmarshalling POJO objects into XML and POJO, and vice-versa. In order to transport the DSP Messages, a pair of symmetric DSP Components were developed to use the HTTP protocol to transport the serialized version of the DSP Messages. 
  
@@ -220,7 +219,7 @@ The following image shows the XML Schema of the DSP Messages Container and the D
 
 Here's an example of transmitted YSI data shown in the previous section. The Messages Container contains an instance of a Measurement Message marshallized from the host 192.168.0.103 to be transmitted to the host 192.168.0.106 using the DSP Wire Transport Client component. The Header of the DSP Message contains all information about its producer and potential consumer, as well as the body of the message containing an instance of the Sonde Data Container, carrying an instance of the Sonde Data Type enclosed. 
 
-{{{
+```
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <MessagesContainer uudi="24929c29-60ee-4d17-af08-64d9446277ef"
         creationTime="2009-03-06T15:17:18-0800" destinationHost="192.168.0.106">
@@ -266,11 +265,11 @@ Here's an example of transmitted YSI data shown in the previous section. The Mes
                 </Body>
         </MeasureMessage>
 </MessagesContainer>
-}}}
+```
 
 When the counterpart DSP Wire Transport Server receives the Messages Container instance, it unmarshalls the DSP Messages back to a POJO, and sends it to the DSP Broker to make its normal delivery. As previously explained, the DSP Broker may decide to deliver the DSP Message or drop it, depending on the DSP Matcher rules specification.
 
-=== DSP Data Persistence Component ===
+### DSP Data Persistence Component 
 
  * How the data is enclosed into a PersistentMessageUnit
 
@@ -280,7 +279,7 @@ The netBEAMS to mongoDB conversion is given at the DSPMongoCRUDService class, wh
 
 The following code snippet is the method that inserts the message content from the DSP message of the PersistentMessageUnit into the mongoDB. mongoDB drivers use the BasicDBObject instance to set key and values. The keys and values are created and then saved into the mongoDB.
 
-{{{
+```
     /**
      * Inserts the DSP Message Content into the mongoDB as it is extracted and converted from the given 
      * PersistentMessageUnit.
@@ -323,11 +322,11 @@ The following code snippet is the method that inserts the message content from t
         getNetbeamMongoDb().requestDone();
     }
 
-}}}
+```
 
  * Describe the translator from DSP Message to mongoDB format
 
-== Setting up the environment == 
+## Setting up the environment == 
 
 Taking into account the mongoDB architecture and the properties of a DSP Message (see section "Acquiring the properties of a DSP Message Content" at [DSPDataPersistence]), here are the conventions followed on revision r585:
 
@@ -355,11 +354,11 @@ The following steps are described to run the experiment shell-script located at 
  # Run the task *setup-mongodb* from the automated ANT script is available at *apps/osgi-bundles/dsp/DSPDataPersistence/build.xml*. Also, make sure to add the directory *mongodb/bin* into the PATH if you want to execute any mongoDB related shell script from any directory in your system;
  # Run the experiment file under the NETBEAMS/persistence/ directoy, passing as a parameter the number of random items you want the simulation to create. Additionally, you can pipe the output to a file using "tee".
 
-{{{
+```
 ./run-persistence-experiment 500 | tee running-500.log
-}}}
+```
 
-== Experiment ==
+## Experiment 
 
 The execution of the command-line script will launch the mongoDB, remove old files, generate the given number of elements and insert them into the database, and will display the results, giving the shell access to the current database.
 
@@ -371,11 +370,11 @@ The goals are as follows:
  # Query of the persisted data can be provided via API or via shell;
  # The ability to export the data to different formats, including CSV files, is a must for interoperability with spreadsheets, etc.
 
-=== Main Experiment output ===
+### Main Experiment output 
 
 The following is the snapshot of the file http://code.google.com/p/netbeams/source/browse/branches/marcello/persistence/versions/v2/persistence/logs/experiment-1000000-main-20090912-202055.log
 
-{{{
+```
 ########### Netbeams to MongoDB Experiment 20090912-202055.log ############# 
 
 * 1. Cleaning any existing MongoDB data at 'data'
@@ -399,7 +398,7 @@ Sat Sep 12 20:20:55 db version v1.0.0, pdfile version 4.4
 Sat Sep 12 20:20:55 git version: afe21e02c11f9a923ab1c95edf6fdd95b9a4a51e
 Sat Sep 12 20:20:55 sys info: Linux domU-12-31-39-01-70-B4 2.6.21.7-2.fc8xen #1 SMP Fri Feb 15 12:39:36 EST 2008 i686
 Sat Sep 12 20:20:55 waiting for connections on port 27017
-}}}
+```
 
 These first 3 steps are used to setup the environment for the new execution of the experiment.
  # Delete any existing database file in the directory NETBEAMS/persistence/data;
@@ -408,17 +407,17 @@ These first 3 steps are used to setup the environment for the new execution of t
 
 The Java execution started right after the log snippet, and it took the application around 1 minute and half to generate 1 million POJOS with random values. At this point, the conversion of the objects into mongoDB objects and the insertion of each of them is going to take place.
 
-{{{
+```
 Experiment started at 09/12/2009 20:20:56:992
 Starting to generate 1000000 sonde samples at 09/12/2009 20:20:56:993
 Finished Generating 1000000 sonde samples on 88.368 seconds (88368 milliseconds) at 09/12/2009 20:22:25:361 consuming ~6848Kb
 Started saving netbeams samples as mongodb objects at 09/12/2009 20:22:48:25
 Starting mongodb transaction at 09/12/2009 20:22:59:513
-}}}
+```
 
 At this point, the transaction with the mongoDB has been opened, and the database is locked, everything done using the Java driver provided by the mongoDB project. As you can see, the allocation of new file system space starts, as well as the creation of indexes for the new type. Everything from now on will be based on the database netbeams and the collection SondeDataContainer, as described in the beginning of this section.
 
-{{{
+```
 Sat Sep 12 20:20:55 web admin interface listening on port 28017
 Sat Sep 12 20:22:59 connection accepted from 127.0.0.1:19841 #1
 Sat Sep 12 20:22:59 allocating new datafile data/netbeams.ns, filling with zeroes...
@@ -434,11 +433,11 @@ Sat Sep 12 20:23:00 insert netbeams.SondeDataContainer 0ms
 Sat Sep 12 20:23:00 insert netbeams.SondeDataContainer 0ms
 ...
 ...
-}}}
+```
 
 The completion of the insertion into the database is completed after almost 3 minutes. Memory consumption went beyond the mark of 1.5Gb (which is not displayed correctly yet). The Java driver closes the connection with the database automatically after the Java program exits.
 
-{{{
+```
 Sat Sep 12 20:25:45 insert netbeams.SondeDataContainer 0ms
 Sat Sep 12 20:25:45 insert netbeams.SondeDataContainer 0ms
 Sat Sep 12 20:25:45 insert netbeams.SondeDataContainer 0ms
@@ -446,11 +445,11 @@ Finished saving netbeams samples to mongodb objects in 176.093 seconds (176093 m
 Experiment finished saving 1000000 sonde samples on MongoDB on 306.883 seconds (306883 milliseconds) at 09/12/2009 20:26:03:876 consuming ~11 Kb
 Sat Sep 12 20:26:21 end connection 127.0.0.1:19841
 
-}}}
+```
 
 The experiment shell outputs the directories where the logs are created, showing the list of files created and the size of them (please don't consider the ones ".svn") as part of the experiment).
 
-{{{
+```
 * 4. Experiments Results on the following logs:
 - Mongo DB Server Output: logs/experiment-1000000-mongodb-server-status-20090912-202055.log
 - NetBEAMS to MongoDB data transfer output: logs/experiment-1000000-netbeams-to-mongodb-20090912-202055.log
@@ -478,11 +477,11 @@ drwxrwxrwx 6 marcello marcello 4.0K 2009-09-12 19:48 ..
 -rw------- 1 marcello marcello  16M 2009-09-12 20:25 netbeams.ns
 drwxr-xr-x 6 marcello marcello 4.0K 2009-09-12 20:06 .svn
 
-}}}
+```
 
 The mongoDB client is running for the use and "check" on the just created data. Instructions are printed as well.
 
-{{{
+```
 * 6. Running the MongDB after the experiments...
 
  - The database name is 'netbeams'. The collection name is 'ysi'
@@ -494,33 +493,33 @@ The mongoDB client is running for the use and "check" on the just created data. 
  -     'db.ysi.find().limit(3)' = returns the first 3 elements of the collection 'ysi'
  -     'db.ysi.find( {sensor_ip_address:192.168.0.79} ).count())' = returns the number of elements of the collection ysi with the given sensor's ip address.
  -     'db.ysi.find({data.ph:1.45})' = returns all the elements that has the property 'data.ph' equals to '1.45'
-}}}
+```
 
-=== mongoDB Server Output ===
+### mongoDB Server Output 
 
-{{{
+```
 See the previous section.
-}}}
+```
 
 The database can be started simply as follows:
 
-{{{
+```
 mongod --dbpath NETBEAMS/persistence/data
-}}}
+```
 
-=== mongoDB Client Output ===
+### mongoDB Client Output 
 
 The mongoDB client can be started by using the following command. Make sure you have started the mongoDB server before executing the mongoDB client.
 
-{{{
+```
 mongo netbeams | tee output_number_date.log
-}}}
+```
 
 Here, the iterative mongo client shell offers users to verify and navigate on a given database and its collections. This first section shows the connection of the mongo client to the database netbeams. It also highlights the query for the collections available. During the experiment, the SondeDataContainer collection was created as related to the type from the DSP Messages for the YSI Sonde.
 
 The shell references to the mongoDB system can be found at http://www.mongodb.org/display/DOCS/dbshell+Reference 
 
-{{{
+```
 MongoDB shell version: 1.1.0-
 url: netbeams
 connecting to: netbeams
@@ -528,36 +527,36 @@ type "help" for help
 > show collections
 SondeDataContainer
 system.indexes
-}}}
+```
 
 Then, the first verification of the data integrity is regarding the number of elements created. Here, the first count() function on the collection returned 1000000.
 
-{{{
+```
 > 
 > db.SondeDataContainer.count()
 1000000
-}}}
+```
 
 An example about retrieving the first element of the collection can be done using the findOne() function. It will return an element instance on the [http://www.json.org JSON] notation.
 
-{{{
+```
 > db.SondeDataContainer.findOne()
 {"_id" :  ObjectId( "d36f4007b7e7ac4a03c60000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" , 
 "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "45.01" , "sp_condition" : "37.6" 
 , "condition" : "145.8" , "resistence" : "159.77" , "salinitude" : "0.0" , "pressure" : "0.391" , "depth" : "0.46" , "ph" : "5.64" , 
 "pH_mv" : "-62.1" , "odo_sat" : "89.7" , "odo_condition" : "59.34" , "turbidity" : "0.0" , "battery" : "9.4"}}
-}}}
+```
 
 The query based on attributes can be done using the "dot" notation, as you navigate through the JSON documents. Additionally, you can use the functions as aggregated on the result of others. This next example counts the number of documents with the key "data.ph" equals to "5.64". (THIS REVISION USES STRIGS AS THE DATATYPE AS A BUG). 
 
-{{{
+```
 > db.SondeDataContainer.find({"data.ph":"5.64")}).count()
 1226
-}}}
+```
 
 The following example is the output of the first 3 documents from the same previous query using the limit() function.
 
-{{{
+```
 > db.SondeDataContainer.find({"data.ph":"5.64"}).limit(3)
 {"_id" :  ObjectId( "d36f4007b7e7ac4a03c60000")  , "sensor_ip_address" : "192.168.0.136" , "message_id" : "7b6624d6-0ca1-4cba-a343-f166e88da73b" 
 , "transaction_time" : 1252845473412 , "fact_time" : 1252845346000 , "data" : {"temperature" : "45.01" , "sp_condition" : "37.6" , 
@@ -572,23 +571,23 @@ The following example is the output of the first 3 documents from the same previ
 "condition" : "115.7" , "resistence" : "3490.92" , "salinitude" : "0.05" , "pressure" : "0.537" , "depth" : "0.544" , "ph" : "5.64" , 
 "pH_mv" : "-73.8" , "odo_sat" : "81.4" , "odo_condition" : "2.44" , "turbidity" : "0.0" , "battery" : "3.1"}}
 > 
-}}}
+```
 
 Other logs are located at http://code.google.com/p/netbeams/source/browse/#svn/branches/marcello/persistence/versions/v2/persistence/logs
 
-=== Exporting the data into Spreasheets format (CSV) ===
+### Exporting the data into Spreasheets format (CSV) 
 
 mongoDB has an export facility shell called mongoexport. It can export the data in JSON format or CSV. One may also write its own export tool in any of the languages such as Java, PHP, Python, Perl, Ruby, among others. A list of the existing drivers in different languages is provided at http://www.mongodb.org/display/DOCS/Drivers. The following command can be executed to have the exported version of the data in CSV (read the help output of the command for details).
 
-{{{
+```
 mongoexport -d netbeams -c SondeDataContainer --dbpath ./data/ --csv -f "_id,sensor_ip_address,transaction_time,fact_time,
 data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,data.depth,data.ph,data.pH_mv,data.odo_sat,
 data.odo_condition,data.turbidity,data.battery" -o sonde-data-exported.csv
-}}}
+```
 
 The result of the export can be downloaded at http://netbeams.googlecode.com/files/experiment-1000000-data-exported-20090913-053538.csv.tar.gz. The first items of the list is shown below. Note that the columns were printed in the order provided in the export command. This feature was fixed after I found a bug as described at (http://groups.google.com/group/mongodb-user/browse_thread/thread/d7f1685d006ae4c7).
 
-{{{
+```
 _id,sensor_ip_address,transaction_time,fact_time,data.temperature,data.sp_condition,data.condition,data.resistence,data.salinitude,data.pressure,
 data.depth,data.ph,data.pH_mv,data.odo_sat,data.odo_condition,data.turbidity,data.battery
 "d36f400700e8ac4a00070600","192.168.0.136",1252845473412,1252845377000,"86.64","164.8","59.7","4594.6","0.06","0.09","2.32","6.49","-79.0",
@@ -601,9 +600,9 @@ data.depth,data.ph,data.pH_mv,data.odo_sat,data.odo_condition,data.turbidity,dat
 "90.6","59.33","0.2","7.8"
 "d36f400700e8ac4a000b0600","192.168.0.136",1252845473412,1252845377000,"76.31","168.1","39.7","413.49","0.08","0.45","2.81","7.87","-8.2",
 "19.5","54.78","0.0","3.4"
-}}}
+```
 
-=== Data Access through Java API and REST Web Services ===
+### Data Access through Java API and REST Web Services 
 
 The mongoDB server offers different drivers to access the data, as well as the Web Services.
 
@@ -613,7 +612,7 @@ The mongoDB server offers different drivers to access the data, as well as the W
 
 The following HTTP GET Request method returns the first 5 documents in the collection:
 
-{{{
+```
 http://127.0.0.1:28017/netbeams/SondeDataContainer/?limit=-5
 
 GET /netbeams/SondeDataContainer/?limit=-5 HTTP/1.1
@@ -625,11 +624,11 @@ Accept-Encoding: gzip,deflate
 Accept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7
 Keep-Alive: 300
 Connection: keep-alive
-}}}
+```
 
 The HTTP Response's body is a JSON format:
 
-{{{
+```
 HTTP/1.0 200 OK
 x-action: 
 x-ns: netbeams.SondeDataContainer
@@ -665,7 +664,7 @@ Content-Type: text/plain;charset=utf-8
   "millis" : 0
 }
 
-}}}
+```
 
 Data visualisation tools for mongoDB is slowly being developed by open-source developers. The next picture shows the database "netbeams" and the collection "SondeDataContainer" being rendered by futon4mongodb, one of the open-source tools developed to visualise mongoDB data.
 
@@ -679,11 +678,11 @@ To view a single document, just a click on one of the documents. The keys and va
 
 <img width=1000 height=600 src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/mongodb/3-netbeams-mongodb-viewdata.png>
 
-=== Data format used by Biologists ===
+### Data format used by Biologists 
 
 Note that this format can be easily translated to the OPenDAP format used by the RTC's sensor network. An example of such data can be see accessing the RTC's website link http://sfbeams.sfsu.edu:8080/opendap/sfbeams/data_ctd/rtc_ctd2-floating/archive/2008-RTCCTDM2_qc_DIST/2008-RTCCTDM2_qc_DIST.dat.ascii? using the ASCII representation. 
 
-{{{
+```
 Dataset: 2008-RTCCTDM2_qc_DIST.dat
 CTD_DIST_CSV.Month, CTD_DIST_CSV.Day, CTD_DIST_CSV.Year, CTD_DIST_CSV.Hour, CTD_DIST_CSV.Min, CTD_DIST_CSV.Sec, CTD_DIST_CSV.Water_Temp, 
 CTD_DIST_CSV.Cond, CTD_DIST_CSV.Pres, CTD_DIST_CSV.Skufa1, CTD_DIST_CSV.Skufa2, CTD_DIST_CSV.Xmis, CTD_DIST_CSV.PAR, CTD_DIST_CSV.Sal, 
@@ -693,9 +692,9 @@ CTD_DIST_CSV.Sigma, CTD_DIST_CSV.InstSN
 1, 1, 2008, 0, 12, 31, 9.3983, 2.79188, 0.725, 1.5886, 0.4672, 7.3773, 0.4411, 25.2291, 19.38, 4195
 1, 1, 2008, 0, 18, 31, 9.3865, 2.79317, 0.726, 1.5865, 0.4639, 7.4817, 0.3513, 25.2503, 19.3981, 4195
 1, 1, 2008, 0, 24, 31, 9.3812, 2.79453, 0.726, 1.5806, 0.4591, 7.5355, 0.3327, 25.2676, 19.4124, 4195
-}}}
+```
 
-== Experiment Analysis ==
+## Experiment Analysis 
 
  * Memory, Performance, How it scales, etc.
  * Data Access through different mechanisms

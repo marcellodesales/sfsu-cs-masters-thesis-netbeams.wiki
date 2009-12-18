@@ -1,7 +1,5 @@
-#summary Describes the DSP Data Persistence bundle for saving Messages on a Database
-#labels Phase-Requirements,Phase-Design,Phase-Implementation
 
-= Introduction =
+# Introduction 
 
 The DSP Data Persistence bundle will be responsible to extract the properties of the DSP Message Content and save it to a persistence storage server. This bundle will include a set of infrastructural capabilities, as well as management of the sensor data through the use of a Web Browser. 
 
@@ -15,7 +13,7 @@ The persistence layer will consist on getting any DSP Message and saving them to
  
 Some administrative modules will be included in order to provide the view of the data being stored. This will categorize the type of sensors, their location, the modules installed, and so on.
 
-= DSP Persistence Requirements = 
+# DSP Persistence Requirements = 
 
 The DSP Persistence bundle would have to use a persistence server to save the collected data. Some functional and non-functional requirements are listed as follows:
 
@@ -28,7 +26,7 @@ The DSP Persistence bundle would have to use a persistence server to save the co
   * The properties to be saved are mostly formed by the properties of a DSP Message Content. The values must be uniquely identified and related to the DSP producer and the type of data;
   * The persistence storage must be able to accommodate distributed data collected from different sensors across the sensor network. Prior sensor registration is necessary though.
 
-= Persistence Technology = 
+# Persistence Technology = 
 
 After researching all types of different applications on the Database, the options on this research was to use a Key-Value Data Storage, an XML database storage or a Relational Database. Here is the evaluation results on each of those types of persistence media:
 
@@ -58,7 +56,7 @@ After researching all types of different applications on the Database, the optio
   * http://www.devshed.com/c/a/MySQL/Database-Design-Using-KeyValue-Tables
  http://www.java2s.com/Code/Java/JPA/RetrieveOneToOneMappedEntity.htm
 
-= Classifying the DSP Message Content and Relating to the Producing Sensor =
+# Classifying the DSP Message Content and Relating to the Producing Sensor 
 
 The process of identifying the generic content with a given sensor will be based on the different keys to associate the values:
 
@@ -68,14 +66,14 @@ The process of identifying the generic content with a given sensor will be based
 
 These values will be identifying the set of Key-Value Pairs for each of the properties sent of a given DSP Message. 
 
-= Acquiring the properties of a DSP Message Content =
+# Acquiring the properties of a DSP Message Content 
 
  * Configure the DSP Data Persistence using a bootstrap message;
  * Add a matcher rule to route messages on a given DSP to be persisted;
 
 By using a matcher rule, messages are delivered to the Transient Persistence Layer. Here's an example of the debugging information after a message has been captured to the transient layer.
 
-{{{
+```
 2009-05-10 22:35:07,798; INFO  [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Initializing the local transient persistence 
 layer
 2009-05-10 22:35:07,805; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Sensor location: 192.168.0.100:null,
@@ -85,11 +83,11 @@ null
 2009-05-10 22:35:07,806; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Message Type: MeasureMessage
 2009-05-10 22:35:07,807; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Message Content Type: SondeDataContainer
 2009-05-10 22:35:07,807; DEBUG [AWT-EventQueue-0] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Stored at 05/10/2009 22:35:07
-}}}
+```
 
 This layer will hold the messages until the database flusher "wakes up" to flush all the TRANSIENT messages into the database/data store. This delay is configured on the bootstrap message as usual (or via a query/update from the DSP Manager). 
 
-{{{
+```
 2009-05-10 22:35:54,437; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Retrieving all transient messages to
  be flushed...
 2009-05-10 22:35:54,438; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Retrieving all messages on transient state
@@ -147,11 +145,11 @@ SondeDataContainer
   ]
 }
 
-}}}
+```
 
 As one of the requirements is to have an persistent layer that handles any data type, this layer transforms the POJOS into JSON, and then might use the Key-Value Pair (KVP) data store to store the information. This next debug message shows the MouseActionsContainer being flushed into the Database.
 
-{{{
+```
 2009-05-10 22:47:54,437; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.controller.DSPDataPersistence$DspDataFlusher: Retrieving all transient messages 
 to be flushed...
 2009-05-10 22:47:54,438; DEBUG [pool-7-thread-1] org.netbeams.dsp.persistence.model.TransientPersistenceLayer: Retrieving all messages on transient state
@@ -195,9 +193,9 @@ MouseActionsContainer
     }
   ]
 }
-}}}
+```
 
-= The Persistence Middleware Technology =
+# The Persistence Middleware Technology 
 
 The middleware technology chosen needs to be compatible to the OSGi framework. At this moment, Knopflerfish does not run in good way, as described on the DynamicJava.org website. Since the data to be transmitted does not have to many different tables, one single and safe option is to use a regular JDBC connection to commit the collected data.
 
@@ -212,7 +210,7 @@ Some of the outstanding problems related to JDBC usage on OSGi environment inclu
 
 An example of configuration of the DSP Data Persistence using OpenJPA is given as follows:
 
-{{{
+```
                 </provider>
                 <mapping-file>mapping/orm.xml</mapping-file>
                 <class>com.entity.Customer</class>
@@ -231,7 +229,7 @@ An example of configuration of the DSP Data Persistence using OpenJPA is given a
                                 value="buildSchema(SchemaAction=add,deleteTableContents)" />
                 </properties> 
 
-}}}
+```
 
 One important finding is related to Hibernate on DSP. Here's the transcript for the solutions on using this technology on OSGi, discussed at http://sourceforge.net/forum/message.php?msg_id=2703976
 
@@ -248,7 +246,7 @@ instead passing directly the configuration file.
 again complains about not being able to find mapping xml file.
     3b. I had to use getResource to read each of the mapping file and feed into
 hibernate using addURL as follows:
-{{{
+```
       Properties props = new Properties();
       props.load(bc.getBundle().getResource("/hibernate.properties").openStream(
 ));
@@ -258,23 +256,23 @@ hibernate using addURL as follows:
      Configuration config = new Configuration()
                         .addURL(url)
                         .setProperties(props);
-}}}
+```
 4. After I did the above changes, hibernate still complains not being able
 to find the persistent class. I realized it might be the class loading issue.
 So according to Erik's suggestion, I added the following in the start mehod
 of my application bundle:
-{{{
-       ClassLoader classLoader =
+```
+       ClassLoader classLoader 
                 getClass().getClassLoader();
 
         Thread.currentThread()
                 .setContextClassLoader(classLoader);
-}}}
+```
 Now it is working now. But I'm still not very happy with feeding hibernate
 with mapping files one by one. Any ideas?
 ----
 
-= Designing the Data Model = 
+# Designing the Data Model = 
 
 The relational model to store the data will use Key-Value Pair structure to store the properties of sensors. Configurations for a given project will relate the sensors and the DSP Components existent. Consider the relational model below:
 
@@ -282,7 +280,7 @@ http://i40.tinypic.com/8znwk1.jpg
 
 Here's the complete SQL for the model.
 
-{{{
+```
 -- 3/10/2009 22:53:40 PM
 
 -- ----------------------------------
@@ -580,4 +578,4 @@ ALTER TABLE `sensor_data`
     ON UPDATE NO ACTION;
 
 
-}}}
+```

@@ -1,27 +1,25 @@
-#summary This page details the installation process of DSP 0.x version (after r42)
-#labels Featured,Phase-QA,Phase-Support
 
-= Pre-requirements =
+# Pre-requirements 
 
  * [http://www.java.net Java 5.x] or newer;
  * [http://www.eclipse.org] Eclipse 3.x] or newer;
  * [http://www.knopflerfish.org Knopflerfish 2.1.1] or newer;
 
-= Checking out DSP from the repository =
+# Checking out DSP from the repository 
 
 First, you need to check out the newest version of DSP that is under trunk. At this point of writing, revision r42 is the first working [DspReleases release of DSP 0.1]. Follow the link for more information about each of the releases.
 
-== 1. Create a new project on Eclipse ==  
+## 1. Create a new project on Eclipse ==  
 
 You will create a new project by importing from SVN repository. Right-click on the package explorer and choose "Import"; At this point, choose the option "SVN -> Checkout Projects from SVN", and enter the following SVN repository path.
 
-{{{
+```
 https://netbeams.googlecode.com/svn/trunk/versions/v2	
-}}} 
+``` 
 
 Follow the instructions to create a new Project with the name you want, or just use Eclipse's suggestion. Confirm all the other screens and wait Eclipse check all the files out of the repository.  
 
-== 2. Updating the Java Build Paths and Needed Libraries ==
+## 2. Updating the Java Build Paths and Needed Libraries 
 
 The next step is necessary to identify the source code paths and the needed library to make the source code compile while developing on Eclipse. This is an independent task from the ones from ANT, which automatically selects the needed library.
 
@@ -29,9 +27,9 @@ Right-click on the name of the created project and click on "Properties". That w
 
 As it opens on the *Source* tab, click on Add folder button. A new dialog screen will ask about which directories you want to select. Navigate through the following one:
 
-{{{
+```
    /apps/osgi-bundles/dsp/
-}}} 
+``` 
 
 For each directory on the *dsp* directory, expand it and select the *src* directory. That should be done to the following:
 
@@ -44,9 +42,9 @@ When you click in the button *Ok*, the list of the source files are going to be 
 
 The next items to be added are the libraries. Click on the tab *Libraries* and then click in the button *Add Jars...*. At this point, you should see all the libraries under the *thirdparty* directory, which is used by the build system to compile and package the OSGi bundles.
 
-{{{
+```
    /thirdparty/libraries
-}}} 
+``` 
 
 Select the following ones:
 
@@ -60,7 +58,7 @@ If you try to compile and you can't find classes, just refer to one of the jars 
 
 Clicking in the button *Ok* on the main dialog, your Package Explorer view will be updated with the list of source filtered by bundles and on each of the by packages. 
 
-== 3. Running the build systems using Apache ANT ==
+## 3. Running the build systems using Apache ANT 
 
 It's time to generate some code automatically. Now, open the Apache Ant view by click on "Windows -> Show View -> Ant". This might open a blank view on the Eclipse Workspace. Located it and click on the first icon (*+ant*). 
 
@@ -76,7 +74,7 @@ When the dialog opens, navigate to each of the projects under the each of the bu
 
 You need to specify some environment variables yourself on the DSP Core file. So, right-click on that and choose to open the file using the Ant Editor. When the file is opened in the Workspace, locate and update the following code snippet with the information of your system:
 
-{{{
+```
 	<!-- DEVELOPMENT CONSTANT NECESSARY: KNOPFLERFISH_HOME -->
     <property name="KNOPFLERFISH.HOME" location="/home/marcello/development/workspaces/opensource/knopflerfish2.1.0/knopflerfish.org" />
 	<!-- DEVELOPMENT CONSTANT NECESSARY: DSP_HOME -->
@@ -84,7 +82,7 @@ You need to specify some environment variables yourself on the DSP Core file. So
 	<!-- DEVELOPMENT CONSTANT OPTIONAL: DSP.KNOPFLERFISH.EXEC 
 	   The name of the script to execute knopflerfish with support  to DSP, Log4J, etc. -->
 	<property name="DSP.KNOPFLERFISH.EXEC" value="start-knopflerfish-for-dsp" />
-}}}
+```
 
 || Property name || Description ||
 || KNOPFLERFISH.HOME || The home directory where you first installed Knopflerfish ||
@@ -95,7 +93,7 @@ When you've updated this file and saved, just double-click on each of them on th
 
  # DSP Core - Should create runtime directories for the demo and deployment of DSP.
 
-{{{
+```
 Buildfile: /home/marcello/development/workspaces/sfsu/netBEAMS2 OSGi General/versions/v2/build.xml
      [echo] CORE.DIR=/home/marcello/development/workspaces/sfsu/netBEAMS2 OSGi General/versions/v2/
      [echo] DSP.BUNDLES=/home/marcello/development/workspaces/sfsu/netBEAMS2 OSGi General/versions/v2/apps/osgi-bundles
@@ -114,11 +112,11 @@ setup:
      [move] Moving 1 file to /home/marcello/development/workspaces/opensource/knopflerfish2.1.0/knopflerfish.org/osgi
 BUILD SUCCESSFUL
 Total time: 287 milliseconds
-}}}
+```
 
  # DSPFramework - Generates the Bundle of the DSP Framework
 
-{{{
+```
 init:
 compile:
 jar:
@@ -126,7 +124,7 @@ jar:
 all:
 BUILD SUCCESSFUL
 Total time: 508 milliseconds
-}}}
+```
 
 The same for the remaining files build files:
 
@@ -158,7 +156,7 @@ An execution script is created under the *KNOPFLERFLISH_HONE/osgi/* directory, a
 
 At this point, you have set up DSP into your machine using Knopflerfish. Execute the following script (substitute the values by the ones you configured):
 
-{{{
+```
    cd KNOPFLERFLISH_HONE/osgi/
    ./DSP.KNOPFLERFISH.EXEC
-}}}
+```

@@ -1,6 +1,5 @@
-#summary This page describes how to run a DSP bundle via the text console of Knopflerfish.
 
-= Introduction =
+# Introduction 
 
 First, follow the instructions on how to [http://code.google.com/p/netbeams/wiki/CreatingDSPBundles Create a DSP Bundle].
 
@@ -9,7 +8,7 @@ The test DSP bundle used in this example is DSPTestRandomNumGen.
 It generates a single random number every five seconds and appends it to a growing list of numbers and sends this list to a destination "consumer" bundle.
 
 
-= DSP Bundle Testing =
+# DSP Bundle Testing 
 
 Once you have written your DSP bundle, you will need to modify three configuration files :
 
@@ -18,7 +17,7 @@ Once you have written your DSP bundle, you will need to modify three configurati
     * trunk/versions/v2/build.xml
 
 
-==I. Modifing Matcher_config.xml==
+==I. Modifing Matcher_config.xml
 
 Using the same example bundle, add a new {{{ <matchRule></matchRule> }}} XML
 block to matcher_config.xml.  
@@ -28,7 +27,7 @@ The ruleid can be any string name.  "LOCAL" refers to the localhost address (i.e
 This ruleset describes data being sent from the DSPTestRandomNumGen bundle to the
 DSPWireTransportClient bundle.
 
-{{{
+```
         <matchRule>
 		<ruleid>randomNum2Transportclientr</ruleid>
 		<matchCriteria>
@@ -42,43 +41,43 @@ DSPWireTransportClient bundle.
 		</matchTarget>
 	</matchRule>
 
-}}}
+```
 
 
-==II. Modifying Config.xml==
+==II. Modifying Config.xml
 
 Using the same example bundle, add the following XML code block to config.xml:
 
-{{{
+```
     <component>
         <name>DSPTestRandomNumGen</name>
         <bundle>DSPTestRandomNumGen-0.1.jar</bundle>
         <priority>75</priority>
         <required />
     </component>
-}}}
+```
 
-==III. Modifying Build.xml==
+==III. Modifying Build.xml
 
 The build.xml (DSP General Builder) file must be modified .
 
 Add the following line to the list of import statements at the beginning of the file:
 
-{{{
+```
    <import file="apps/osgi-bundles/dsp/DSPTestRandomNumGen/build.xml" />
-}}}
+```
 
 And add:
 
-{{{
+```
    dsp.rng.all
-}}}
+```
 
 to the line:
 
-{{{
+```
    <target name="all" depends="setup, message.all, dsproperty.all, stocktick.all, dsp-framework.all, dsp-platform.all, dsp-wire-transport-client.all, dsp-wire-transport-server.all, dsp-management.all, dsp-stock-consumer.all, dsp-stock-producer.all, dsp-mouse-producer-jswing.all" />
-}}}
+```
 
 
 ==IV. Create Environment Variables=== 
@@ -90,24 +89,24 @@ If you have not already done so, set up the following environment variables:
 
 Next, download the run script and execute your code.
 
-==V. Download Run Script==
+==V. Download Run Script
 
 Download the Bash run script, [http://code.google.com/p/netbeams/source/browse/trunk/versions/v2/thirdparty/knopflerfish/2.1.1/scripts/run-netbeams.sh run-netbeams.sh], from the code repository and place it in your $HOME directory.  
 
 If you are running tcsh, make changes to the script accordingly.  `Chmod 755` the script. 
 
 
-==VI. Execute Run Script==
+==VI. Execute Run Script
  
 `Chmod 755` the script and run it:
 
-{{{
+```
 teresa@elemental$ bash run-netbeams.sh
-}}}
+```
 
 Below is expected output from a successful run.  
 
-{{{
+```
 Knopflerfish OSGi framework, version 4.0.9
 Copyright 2003-2008 Knopflerfish. All Rights Reserved.
 
@@ -254,4 +253,4 @@ Installed and started: file:/usr/home/teresa/knopflerfish_osgi_2.1.1/knopflerfis
 2009-02-14 16:01:36,286; INFO  [startlevel job thread] org.netbeams.dsp.platform.management.component.osgi.DSPBundleController: Uninstalling: DSPWireTransportClient
 2009-02-14 16:01:36,301; INFO  [startlevel job thread] org.netbeams.dsp.platform.management.component.osgi.DSPBundleController: Uninstalling: DSPTestRandomNumGen
 2009-02-14 16:01:36,311; INFO  [startlevel job thread] org.netbeams.dsp.platform.Activator: stop() completed.
-}}}
+```

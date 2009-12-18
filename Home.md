@@ -1,5 +1,4 @@
-#labels dsp,sensor,platform
-=The Data Sensor Platform (DSP)=
+# The Data Sensor Platform (DSP)
 
 \cite{netbeams2009} describes NetBEAMS as a single-hop sensor network with a
 single data sink. Each of the nodes of the network is composed not only by the
@@ -90,7 +89,7 @@ In general, the DSP Platform is an extension of the OSGi Platform, as it can be 
 ||<img align=center src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/marcello-dissertation/diagrams/DSP-Platform-Class-Diagram-Simple.png>||
 ||_*The DSP Platform UML Class Diagram*||
 
-= DSP Message and DSP Messages Container =
+# DSP Message and DSP Messages Container 
 
 As shown in the previous section, a DSP Message is the main unit of communication among DSP Components. In general, a DSP Message can be seen as an abstraction of an envelop containing the sections: a header and a body. The former is used for identification and routing purposes, while the latter is used to carry the payload of the message, that is, the collected data from a sensor. The following Figure depicts the abstraction of a DSP Message and its main components.
 
@@ -115,7 +114,7 @@ Components.
 
 Another use of the DSP Messages is during the DSP Platform activation process, where bootstrap messages are used to configure each DSP component. In order to send configuration parameters, the DSP Platform uses Update Messages using a unique type of Message Content called DSP Properties, which is described in the next section.
 
-= Collected Sensor Data as the DSP Message Content =
+# Collected Sensor Data as the DSP Message Content 
 
 As mentioned in the previsou section, a DSP Message can carry any data on its body, also called the payload. In such a way, any data representation must just extend from the Message Content abstract class as it is shown \ref{fig:Sonde-MessageContainer-Class-Diagram}, as defines the data representation of the YSI Sonde data.
 
@@ -135,7 +134,7 @@ As described in the previous section, the DSP Platform uses DSP Update Messages 
 ||<img align=center src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/marcello-dissertation/diagrams/DSP-Property-Class-Diagram.png>||
 ||_*The DSP Property Payload - Message Content UML Class Diagram*||
 
-== DSP Platform Initialization Process ==
+## DSP Platform Initialization Process 
 
 All in all, the DSP Platform requires the knowledge of the aforementioned DSP classes in order to initialize. The UML Sequence Diagram \cite{uml} in Figure \ref{fig:From-OSGi-DSP-Platform-Start-to-All-Components-Sequence-Diagram} depicts the exact moments when the additional the plug-and-play DSP components are installed and bootstrapped by the DSP Platform, as the UML State Diagram \cite{uml} in Figure \ref{fig:DSPPlatform-Install-Usage-State-Diagram} described.
 
@@ -145,7 +144,7 @@ All in all, the DSP Platform requires the knowledge of the aforementioned DSP cl
 ||<img align=center src=http://netbeams.googlecode.com/svn/branches/marcello/persistence/docs/marcello-dissertation/diagrams/From-OSGi-DSP-Platform-Start-to-All-Components-Sequence-Diagram.png>||
 ||_*The DSP Platform Initialization UML Sequence Diagram*||
 
-== Data Delivery Mechanism ==
+## Data Delivery Mechanism 
 
 In general, when a DSP Component finishes preparing the DSP Messages Container,
 it contacts an entity responsible for sending and proxying message to other
@@ -165,10 +164,10 @@ The use of messaging exchange paradigm is used in NetBEAMS because it decouples 
 
 In general, the DSP Matcher is composed by a list of MatchRule, which contains a reference to a MatchCriteria and a MatchTarget. The former identifies the rule for matching a given DSP Message based on the producer and consumer's message type and location, while the latter describes the DSP Component that will receive the DSP Message, and if its delivery is done by means of a gateway component. In this way, the DSP Matcher can be seen as a function, as depicted in Table \ref{tab:matching-rule}, that takes a DSP Message as an input and returns a list of DSP consumers, and the matching configuration artifact provided by the administrator. See listing \ref{file:dsp-matcher-config.xml}) for details.
 
-{{{
+```
   Data Consumers ( DSP Message )} := Verify the DSP Message's Header + 
                                      Verify the matcher rules, which contains the list of consumers for the given message
-}}}
+```
 
 One example of such matching rule used by the DSP installed at the Gumstix can be seen in listing \ref{file:dsp-matcher-config-gumstix.xml}. the Gumstix system to configure the data delivery of the messages produced by the DSP Component DSP Sonde Producer. It describes a list of maching rules that reseambles a filtering system. This configuration contains 2 match rules: one related to internal DSP Configuration and another for a remote destination. The match criteria describes what the DSP Message Header properties must be, while the match target is the destination of the message. One important definition is the gateway Component Type, which defines the name of a remote DSP Component that is capable of receiving a remote DSP Message.
 
@@ -179,7 +178,7 @@ Upon receiving all the matching rules and analyzing the DSP Message against the 
  * *Serialized remote message delivery* if the receiving DSP Component is located in a foreign/remote host, the message is serialized in a format defined by the transport protocol chosen the DSP Component responsible for the transport. The following section describes the existing DSP Data Transport component;
  * IP Address from the Producer and Consumer are different, and are not resolved to be in the same host. An instance of such match rule can be seen in the match rule ID send-message-to-remote url dsp of the code snippet \ref{file:dsp-matcher-config-gumstix.xml}.
 
-== Sending DSP Messages through the Wire ==
+## Sending DSP Messages through the Wire 
 
 In order to send messages through the wire, the DSP Platform uses two symmetric components that serialize and deserialize DSP Messages to XML and back to Java POJO, respectively, and vice-versa. Named DSP Wire Transport Client and DSP Wire Transport Server \cite{netbeams2009}, these components use the HTTP \cite{http} protocol to transport the serialized version of the DSP Messages. Figure \ref{fig:DSP-to-DSP-Remote-Communication} depicts the scenario where a DSP Sensor Node transmits a DSP Message through an HTTP POST request.
 
@@ -213,7 +212,7 @@ the DSPWireTransportServer's servlet receives the request. It first deserializes
 
 The gate "From DSP WireTransport Server to Broker Gate" defines the actual delivery of the DSP Message to the DSP Broker. As this section is a tutorial about the DSP Platform, the remaining steps will be explained on Section 3, while showing the design and implementation of the component DSP Data Persistence.
 
-== Starting the DSP Platform ==
+## Starting the DSP Platform 
 
 Once the DSP Platform automatically installs all the components described by the configuration descriptor, the container verifies the dependencies and starts each of the DSP components of Figure \ref{fig:knopflerfish-execution}, the OSGi Framework container Knopflerfish \cite{knopflerfish}.
 

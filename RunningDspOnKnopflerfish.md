@@ -1,20 +1,18 @@
-#summary How to run DSP with Knopflerfish
-#labels Featured,Phase-QA,Phase-Support
 
-= Pre-requirements =
+# Pre-requirements 
 
  * The file *start-knopflerfish-for-dsp* exists under your knopflerfish directory;
 
 After you have [InstallingDsp installed DSP], you can run Knopflerfish from its directory. If not, visit the installation page.
 
-= Details =
+# Details 
 
 Run knopflerfish using the script:
 
-{{{
+```
 cd KNOPFLERFISH_HOME/osgi/
 ./start-knopflerfish-for-dsp
-}}}
+```
 
 When knopflerfish opens, just install the following bundles, in the following sequence:
 

@@ -1,7 +1,5 @@
-#summary This page describes how to create a DSP component
-#labels osgi,Phase-QA,Phase-Support
 
-= DSP OSGi Component =
+# DSP OSGi Component 
 
 A DSP component must have the following components:
 
@@ -13,7 +11,7 @@ A DSP component must have the following components:
  * A MANIFEST.MF file that describes the OSGi application;
  * A build.xml file that bundles all the previous artifacts into a Jar file.
 
-= Physical components organization =
+# Physical components organization 
 
 All these artifacts are "jarred" together, which represents the basic DSP OSGi component. The physical arrangement of the artifacts is defined as follows:
 
@@ -26,13 +24,13 @@ An example of the file structure is defined at http://code.google.com/p/netbeams
 
 In the current release DSP 0.1, the schema for the MouseActions example is defined at http://code.google.com/p/netbeams/source/browse/#svn/trunk/versions/v2/apps/xml/schemas/mouseaction.xsd
 
-= Defining the DSP XML Schema =
+# Defining the DSP XML Schema 
 
 The DSP component data must be defined as an XML Schema. This schema defines the basic data payload when the component "transfers data across the wire", through the process of schema transformation. As a consequence of such process, a set of Java classes are generated from the XML Schema complex types defined, and therefore, the DSP developer will be able to serialize the instances of the Java classes in XML instances, and vice-versa. For more information about it, please refer to the JAXB documentation at http://java.sun.com/webservices/docs/2.0/tutorial/doc/JAXBUsing2.html 
 
 The only basic important step in defining the data schema is the root element must extend from the DSP XML complex type "*AbstractMessageContent*". Below is an example of an application XML Schema:
 
-{{{
+```
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:mouseaction="http://dsp.netbeams.org/demo/mouseaction.xsd"
     xmlns:dspmessage="http://www.netbeams.dsp.org/message.xsd" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb"
@@ -80,7 +78,7 @@ The only basic important step in defining the data schema is the root element mu
     </xs:element>
 
 </xs:schema>
-}}}
+```
 
 Please, refer to the XML SChema tutorials online in order to define XML Schemas, such as http://www.w3schools.com/Schema/default.asp.
 
@@ -90,11 +88,11 @@ http://netbeams.googlecode.com/svn-history/r190/trunk/versions/v2/apps/xml/jaxb/
 
 Since our DSP component data is defined to be transferred over the Internet, we suggest the usage of attributes for Metadata as much as possible, and use elements in other cases, such as collection holders, etc.
 
-== Generating the Java POJO classes from the XML Schema ==
+## Generating the Java POJO classes from the XML Schema 
 
 This XML instance was not created by hand. Instead, the creation was done by using the POJO (Plain-Old Java Objects) automatically generated from an ANT XML automated script. The following code snippet is the ANT automation script used to generate the classes represented by the XML Schema defined above. Please, consult the Apache ANT tutorial on how to run the main default ANT task "create-jar".
 
-{{{
+```
 <?xml version="1.0"?>
 <project name="mouseactions" default="create-jar">
     
@@ -127,18 +125,18 @@ This XML instance was not created by hand. Instead, the creation was done by usi
     </target>
 
 </project>
-}}}
+```
 
 As a result of the use of this ANT script, Java source code is generated and compiled. The final package is a jar file called "mouseactions.jar". The POJO classes are located inside of this jar, and ready to be used in a Classpath of your Java client.
 
-{{{
+```
 Note that this jar package containing the data for the component must be included
 into the MANIFEST classpath for the deployment time.
-}}}
+```
 
 The POJOS have been created are regular Java classes that you can instantiate by themselves and can use their set/get methods as usual. In this case, take a look at the following example of the usage of the generated classes:
 
-{{{
+```
 MouseActionsContainer macontainer = new MouseActionsContainer();
 
 MouseAction ma = new MouseAction();
@@ -155,34 +153,34 @@ ma1.setY(7);
 
 macontainer.getMouseAction().add(ma);
 macontainer.getMouseAction().add(ma1);
-}}}
+```
 
-== Using the POJOS, Marshalling and Unmarshalling in XML ==
+## Using the POJOS, Marshalling and Unmarshalling in XML 
 
 As you can see in this code snippet, the container POJO is instanciated, and each of the MouseAction values. Following the XML Schema types, whenever the use of the JAXB framework is called, the marshalling process is to transform the Java Object instance in memory into XML (same as serialize). An instance of the XML schema above can be seen as follows:
 
-{{{
+```
 <ns2:mouseActionsContainer xmlns:ns2="http://dsp.netbeams.org/demo/mouseaction.xsd">
       <mouseAction button="CENTER" event="CLICKED" x="3" y="5" />
       <mouseAction button="NONE" event="MOVED" x="4" y="7" />
 </ns2:mouseActionsContainer>
-}}} 
+``` 
 
 The DSP Platform is responsible for doing the transformation whenever needed. For this reason, you don't need to do anything else, other than populate your POJOs with the correct data values.
 
-= Additional Business classes =
+# Additional Business classes 
 
 In case your application needs more data process, feel free to create additional Java source code inside the source directory. The following directory contains additional classes and interfaces defined for the example http://code.google.com/p/netbeams/source/browse/#svn/trunk/versions/v2/apps/osgi-bundles/dsp/DSPJSwingMouseClient/src/org/netbeams/dsp/demo/mouseactions/controller
 
 These additional classes may also include client API code for any other third-party Java API. The structure of packages can be arranged in any Java package organization, such as MVC, or any defined by the DSP component developer.
 
-{{{
+```
 PLEASE NOTE THAT SINCE THE OSGi FRAMEWORK USED ONLY SUPPORTS JAVA 1.5, ONLY WRITE CODE TO THAT VERSION. 
 
 BY USING AN IDE, PLEASE AVOID USING THE ANNOTATION @Overwrite SINCE IT CAUSES AN INCOMPATIBILITY PROBLEM.
-}}}
+```
 
-= The DSP OSGi component =
+# The DSP OSGi component 
 
 The DSP OSGi component is defined through the implementation of the following Java Interface located at http://code.google.com/p/netbeams/source/browse/trunk/versions/v2/apps/osgi-bundles/dsp/DSPFramework/src/org/netbeams/dsp/DSPComponent.java
 
@@ -190,7 +188,7 @@ Special attention must be paid at the methods "start() and stop()".
 
 An example of such DSP component can be seen as follows:
 
-{{{
+```
 package org.netbeams.dsp.demo.mouseactions.model.dsp;
 
 import java.awt.event.WindowAdapter;
@@ -243,7 +241,7 @@ public class MouseActionDSPComponent implements DSPComponent  {
         Collection<MessageCategory> producedMessageCategories = new ArrayList<MessageCategory>();
         Collection<MessageCategory> consumedMessageCategories = new ArrayList<MessageCategory>();
         // MouseAction
-        MessageCategory messageCategory =
+        MessageCategory messageCategory 
             new MessageCategory(StockProducer.class.getName(), MSG_CONTENT_TYPE_STOCK_TICK);
        
         producedMessageCategories.add(messageCategory);
@@ -357,13 +355,13 @@ public class MouseActionDSPComponent implements DSPComponent  {
         this.dspDataSend.shutdown();
     }
 }
-}}}
+```
 
 Other specific steps are the transformation of the specific component data into a DSP Message instance. The example is defined at http://code.google.com/p/netbeams/source/browse/trunk/versions/v2/apps/osgi-bundles/dsp/DSPJSwingMouseClient/src/org/netbeams/dsp/demo/mouseactions/controller/DSPMouseActionsProducer.java
 
 Note that the MouseActionsContainer is the Java representation of the MouseActionsContainer XML Schema. Before the send method is called, a call to the method "makeMouseActionsContainerFromMouseActions()" creates a new instance of that Java class, populates it with the internal data instances, and passes it to the method send(), which is responsible to send the data to the DSP Broker.
 
-{{{
+```
         /**
          * @return the MouseActionsContainer for the given set of mouseActions, which is passed
          * in the instantiation of an instance of this DSPMouseWorker.
@@ -410,13 +408,13 @@ Note that the MouseActionsContainer is the Java representation of the MouseActio
                 Log.log("MouseAction.push: Message Broker not available");
             }
         }
-}}}
+```
 
-= DSP OSGi Activator =
+# DSP OSGi Activator 
 
 OSGi Activators are responsible to glue the business logic and DSP component classes to the OSGi environment. In this case, a DSP component needs to define its own Activator to start and stop a given component. An example of an Activator is defined at http://code.google.com/p/netbeams/source/browse/trunk/versions/v2/apps/osgi-bundles/dsp/DSPJSwingMouseClient/src/org/netbeams/dsp/demo/mouseactions/osgi/MouseActionsActivator.java
 
-{{{
+```
 package org.netbeams.dsp.demo.mouseactions.osgi;
 
 import org.netbeams.dsp.demo.mouseactions.model.dsp.MouseActionDSPComponent;
@@ -461,19 +459,19 @@ public class MouseActionsActivator implements BundleActivator{
         producer.stopComponent();
     }
 }
-}}}
+```
 
 The instances of the main DSP component and any necessary client that interfaces with the OSGi world must be instantiated at this moment. The implementation of the methods start() and stop() are necessary to start the DSP component stance and stop it. Furthermore, the steps followed by these actions are to register and unregister the services on each of the respective method calls.
 
 If you need more information about OSGi development such as tutorials and documentation, please go to http://felix.apache.org/site/apache-felix-osgi-tutorial.html or http://www.knopflerfish.org/tutorials/osgi_tutorial.pdf.
 
-= DSP OSGi Component MANIFEST.MF =  
+# DSP OSGi Component MANIFEST.MF =  
 
 In order to bundle a complete DSP OSGi component, a MANIFEST.MF file must be created in order to specify what's inside of the Jar file, to be explained in the next section. The basic way to describe what a Jar file is, please go to http://java.sun.com/developer/Books/javaprogramming/JAR/basics/manifest.html for more details.
 
 An OSGi bundle MANIFEST.MF file includes more variables that are particular to the OSGi framework. An example of a given OSGi manifest artifact is define at http://code.google.com/p/netbeams/source/browse/trunk/versions/v2/apps/osgi-bundles/dsp/DSPJSwingMouseClient/META-INF/MANIFEST.MF
 
-{{{
+```
 Manifest-Version: 1.0
 Bundle-Activator: org.netbeams.dsp.demo.mouseactions.osgi.MouseActionsActivator
 Bundle-Category: DSP DEMO
@@ -485,7 +483,7 @@ Bundle-SymbolicName: DSPMouseActionsDemo
 Bundle-Vendor: NetBEAMS.org
 Bundle-Version: 0.1
 Import-Package: org.netbeams.dsp, org.netbeams.dsp.message, org.netbeams.dsp.util, org.netbeams.dsp.platform.osgi, org.osgi.framework, org.netbeams.dsp.messagesdirectory.controller, org.apache.log4j 
-}}}
+```
 
 Most of the variables defined in this manifest file are defined for the OSGi environment. The most important in this file are:
 
@@ -497,7 +495,7 @@ Most of the variables defined in this manifest file are defined for the OSGi env
  
 Another example that uses all of the OSGi variables in the MANIFEST.MF resource is the one defined for the DSP Platform at http://code.google.com/p/netbeams/source/browse/trunk/versions/v2/apps/osgi-bundles/dsp/DSPPlatform/META-INF/MANIFEST.MF
 
-{{{
+```
 Manifest-Version: 1.0
 Bundle-Activator: org.netbeams.dsp.platform.Activator
 Bundle-Category: DSP
@@ -510,19 +508,19 @@ Bundle-Vendor: NetBEAMS.org
 Bundle-Version: 0.1
 Export-Package: org.netbeams.dsp.platform.osgi, org.apache.log4j, org.osgi.service.http, javax.servlet, javax.servlet.http
 Import-Package: org.netbeams.dsp, org.netbeams.dsp.message, org.netbeams.dsp.util, org.osgi.framework
-}}}
+```
 
 The Export-Package variable can define 2 types of Java packages: 
  * Packages defined from the any custom Java code defined by the bundle;
  * Packages defined by any Java API defined by the Bundle-ClassPath list.
 
-= The build.xml automation script to create the jar =
+# The build.xml automation script to create the jar 
 
 The bundle is created using Apache ANT scripts. For more information, please refer to the Apache ANT documentation: http://ant.apache.org/manual/index.html
 
 The following script must be defined to create the Jar for the application. Note that any additional Jars must be specified. The script automation for the example is defined at http://code.google.com/p/netbeams/source/browse/trunk/versions/v2/apps/osgi-bundles/dsp/DSPJSwingMouseClient/build.xml. By means of tasks, the automation script define OS operations to move files, make calls, etc...
 
-{{{
+```
 <?xml version="1.0"?>
 <project name="dsp-mouse-producer-jswing" default="dsp-mouse-producer-jswing.all">
     
@@ -582,4 +580,4 @@ The following script must be defined to create the Jar for the application. Note
     </target>
     
 </project>
-}}}
+```
