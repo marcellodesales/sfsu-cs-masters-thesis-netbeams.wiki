@@ -39,7 +39,7 @@ Make sure to proxy the output of the processes to log files. As shown in the Lis
 
 Considering that the proper processes are running, specially the metadata server and the main cluster head, the client process can be started to issue the commands to enable shards on a given database system.  Since mongoDB client's interface uses Javascript as the main programming language abstraction to manipulate data, a script can be used to automate the process of setting up the server. Before continuing, make sure you have covered the mongoDB's documentation on how to setup database shards:
 
- * *[http://www.mongodb.org/display/DOCS/Configuring+Sharding Configuring Shards*: This mongoDB documentation shows the basics on the commands used to enable shards on a given database;
+ * *[http://www.mongodb.org/display/DOCS/Configuring+Sharding Configuring Shards]*: This mongoDB documentation shows the basics on the commands used to enable shards on a given database;
  * *[http://www.mongodb.org/display/DOCS/List+of+Database+Commands mongoDB Database Commands]*: the commands that can be executed on mongoDB server;
  * *[http://www.mongodb.org/display/DOCS/Sharding+Commands mongoDB Shards Commands]*: the commands for the shards;
 
@@ -287,8 +287,8 @@ Sun Dec 20 14:59:08       setShardVersion success!
 
 In order to proceed with this section, make sure you have the necessary background in the programming model "MapReduce". The recommended documentation and tutorials are as follows:
 
- * [http://www.cloudera.com/hadoop-training-mapreduce-hdfs Introduction to MapReduce]: this training video class describes the MapReduce concepts using Hadoop and the Hadoop Distributed File System, which can be directly related to the mongoDB's implementation; A Must watching before proceeding;
- * [http://www.mongodb.org/display/DOCS/MapReduce mongoDB's MapReduce HowTo]: this is the main documentation of the MapReduce implementation and use on mongoDB. This covers the basic and how the functions "map" and "reduce" can be implemented for a given collection of documents.
+ * *[http://www.cloudera.com/hadoop-training-mapreduce-hdfs Introduction to MapReduce]*: this training video class describes the MapReduce concepts using Hadoop and the Hadoop Distributed File System, which can be directly related to the mongoDB's implementation; A Must watching before proceeding;
+ * *[http://www.mongodb.org/display/DOCS/MapReduce mongoDB's MapReduce HowTo]*: this is the main documentation of the MapReduce implementation and use on mongoDB. This covers the basic and how the functions "map" and "reduce" can be implemented for a given collection of documents.
 
 == Reporting the number of documents per IP address ==
 
@@ -514,4 +514,4 @@ Sun Dec 20 14:33:15 end connection 192.168.1.10:44062
 Sun Dec 20 14:34:43 connection accepted from 192.168.1.10:44063 #17
 }}}
 
-*NOTE: If the results are important, make sure to save the temporary results into a new database system, since the results returned by a map-reduce function are purged upon new access of the server through the mongoDB client.*
+* *NOTE*: If the results are important, make sure to save the temporary results into a new database system, since the results returned by a map-reduce function are purged upon new access of the server through the mongoDB client.*
