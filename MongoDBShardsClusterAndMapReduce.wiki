@@ -1,4 +1,4 @@
-#summary the use of mongoDB as a distributed database system
+#summary Documents the tutorial on mongoDB, Shards, Horizontal Partition, MapReduce for NetBEAMS
 #labels mongodb,shards,mapreduce
 #sidebar TableOfContents
 
